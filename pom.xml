@@ -61,7 +61,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.example.objekt2eksamentest.HelloApplication</mainClass>
+                    <mainClass>com.example.objekt2eksamentest.pages.MainApplication</mainClass>
                     <executable>$JAVA_HOME/bin/java</executable>
                     <options>
                         <option>--add-opens</option>
