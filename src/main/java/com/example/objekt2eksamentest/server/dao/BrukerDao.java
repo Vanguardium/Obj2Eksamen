@@ -1,8 +1,7 @@
 package com.example.objekt2eksamentest.server.dao;
 
-import com.example.objekt2eksamentest.server.konfigurasjon.DbUtil;
 import com.example.objekt2eksamentest.server.modell.Bruker;
-import java.sql.DriverManager;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -10,19 +9,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Brukerdao implements Dao<Bruker> {
-    private Connection connection;
+public class BrukerDao implements Dao<Bruker> {
+    private Connection connection ;
 
-    public Brukerdao(){
-        try {
-            connection = DriverManager.getConnection(
-                DbUtil.getDbUrl(),
-                DbUtil.getDbUser(),
-                DbUtil.getDbPassword()
-            );
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+    public BrukerDao(Connection connection) {
+        this.connection = connection;
     }
 
     @Override
