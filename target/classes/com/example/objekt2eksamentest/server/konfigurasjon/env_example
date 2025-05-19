@@ -1,0 +1,6 @@
+#DETTE ER EN MAL FOR ENV-FILEN
+# Kopier denne filen til .env og fyll ut med dine egne verdier
+protected static final String DB_URL = "jdbc:mysql://localhost:3306/eksamen?useSSL=false";
+protected static final String DB_USER = "root";
+protected static final String DB_PASSWORD = "";
+#fyll inn url med egene verdier
