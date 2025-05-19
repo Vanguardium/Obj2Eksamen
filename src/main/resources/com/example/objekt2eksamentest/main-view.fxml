@@ -5,11 +5,14 @@
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
 
-
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.objekt2eksamentest.controller.MainController">
    <center>
-      <ComboBox prefWidth="150.0" promptText="Velg bruker" BorderPane.alignment="CENTER" />
+      <StackPane fx:id="contentArea" BorderPane.alignment="CENTER">
+         <children>
+            <ComboBox fx:id="userComboBox" onAction="#handleUserSelection" prefWidth="150.0" promptText="Velg bruker" />
+         </children></StackPane>
    </center>
    <top>
       <MenuBar BorderPane.alignment="CENTER">

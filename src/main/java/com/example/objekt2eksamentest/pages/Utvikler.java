@@ -1,29 +1,31 @@
 package com.example.objekt2eksamentest.pages;
 
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
-import javafx.application.Application;
-import javafx.scene.*;
-import javafx.scene.layout.*;
-/*import javafx.scene.control.*;*/
-import javafx.stage.*;
-
-
-
-public class Utvikler extends Application{
-@Override
-public void start(Stage vindu) throws Exception {
-    Pane panel = new BorderPane();
-
-    Scene scene = new Scene(panel, 800, 500);
-    vindu.setTitle("Sakshåndtering - Utvikler");
-    vindu.setScene(scene);
-    vindu.show();
-}
+public class Utvikler implements SideBehandler {
     
-
-    public static void main(String[] args) {
-        launch(args);
+    @Override
+    public Parent getView() {
+        BorderPane mainPane = new BorderPane();
+        
+        // Lager overskrift
+        Label headerLabel = new Label("Utvikler Dashboard");
+        headerLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        
+        // Oppretter hovedmeny
+        VBox menuOptions = new VBox(10);
+        Button assignedCasesBtn = new Button("Mine tildelte saker");
+        Button searchBtn = new Button("Søk");
+        
+        menuOptions.getChildren().addAll(headerLabel, assignedCasesBtn, searchBtn);
+        menuOptions.setStyle("-fx-padding: 20px; -fx-alignment: center;");
+        
+        mainPane.setCenter(menuOptions);
+        
+        return mainPane;
     }
-
-    
 }

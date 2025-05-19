@@ -1,14 +1,35 @@
 package com.example.objekt2eksamentest.controller;
 
+import com.example.objekt2eksamentest.pages.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.control.ComboBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.Node;
 import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
 
-public class MainController {
+public class MainController implements Initializable {
     @FXML
     private StackPane contentArea;
+    
+    @FXML
+    private ComboBox<String> userComboBox;
+    
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        // Initialize the ComboBox with user roles
+        ObservableList<String> users = FXCollections.observableArrayList(
+            "tester", "utvikler", "leder"
+        );
+        userComboBox.setItems(users);
+    }
 
     public void loadPage(String fxmlPath) {
         try {
@@ -21,18 +42,45 @@ public class MainController {
         }
     }
     
+    public void loadView(Parent view) {
+        contentArea.getChildren().clear();
+        contentArea.getChildren().add(view);
+    }
+    
+    @FXML
+    private void handleUserSelection(ActionEvent event) {
+        String selectedUser = userComboBox.getValue();
+        if (selectedUser != null) {
+            switch (selectedUser) {
+                case "leder":
+                    goToLeder();
+                    break;
+                case "utvikler":
+                    goToUtvikler();
+                    break;
+                case "tester":
+                    goToTester();
+                    break;
+            }
+        }
+    }
+    // Metoder for navigasjon
+    // Hver metode laster inn en ny side basert på brukerens valg
     @FXML
     private void goToLeder() {
-        loadPage("/com/example/objekt2eksamentest/leder-view.fxml");
+        Leder leder = new Leder();
+        loadView(leder.getView());
     }
     
     @FXML
     private void goToUtvikler() {
-        loadPage("/com/example/objekt2eksamentest/utvikler-view.fxml");
+        Utvikler utvikler = new Utvikler();
+        loadView(utvikler.getView());
     }
     
     @FXML
     private void goToTester() {
-        loadPage("/com/example/objekt2eksamentest/tester-view.fxml");
+        Tester tester = new Tester();
+        loadView(tester.getView());
     }
 }

@@ -1,29 +1,31 @@
 package com.example.objekt2eksamentest.pages;
 
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
-import javafx.application.Application;
-import javafx.scene.*;
-import javafx.scene.layout.*;
-/*import javafx.scene.control.*;*/
-import javafx.stage.*;
-
-
-
-public class Leder extends Application{
-@Override
-public void start(Stage vindu) throws Exception {
-    Pane panel = new BorderPane();
-
-    Scene scene = new Scene(panel, 800, 500);
-    vindu.setTitle("Sakshåndtering - Leder");
-    vindu.setScene(scene);
-    vindu.show();
-}
+public class Leder implements SideBehandler {
     
-
-    public static void main(String[] args) {
-        launch(args);
+    @Override
+    public Parent getView() {
+        BorderPane mainPane = new BorderPane();
+        
+        // Oppretter overskrift
+        Label headerLabel = new Label("Leder Dashboard");
+        headerLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        
+        // Lager hovedmeny
+        VBox menuOptions = new VBox(10);
+        Button allCasesBtn = new Button("Alle saker");
+        Button searchBtn = new Button("Søk");
+        
+        menuOptions.getChildren().addAll(headerLabel, allCasesBtn, searchBtn);
+        menuOptions.setStyle("-fx-padding: 20px; -fx-alignment: center;");
+        
+        mainPane.setCenter(menuOptions);
+        
+        return mainPane;
     }
-
-    
 }

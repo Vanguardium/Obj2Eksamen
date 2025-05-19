@@ -1,29 +1,52 @@
 package com.example.objekt2eksamentest.pages;
 
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
-import javafx.application.Application;
-import javafx.scene.*;
-import javafx.scene.layout.*;
-/*import javafx.scene.control.*;*/
-import javafx.stage.*;
-
-
-
-public class Tester extends Application{
-@Override
-public void start(Stage vindu) throws Exception {
-    Pane panel = new BorderPane();
-
-    Scene scene = new Scene(panel, 800, 500);
-    vindu.setTitle("Sakshåndtering - Tester");
-    vindu.setScene(scene);
-    vindu.show();
-}
+public class Tester implements SideBehandler {
     
-
-    public static void main(String[] args) {
-        launch(args);
+    @Override
+    public Parent getView() {
+        BorderPane mainPane = new BorderPane();
+        
+        // Oppretter overskrift
+        Label headerLabel = new Label("Tester Dashboard");
+        headerLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        
+        // Lager hovedmeny
+        VBox menuOptions = new VBox(10);
+        Button registerNewCaseBtn = new Button("Registrer ny sak");
+        Button submittedCasesBtn = new Button("Innsendte saker");
+        Button searchBtn = new Button("Søk");
+        
+        menuOptions.getChildren().addAll(headerLabel, registerNewCaseBtn, submittedCasesBtn, searchBtn);
+        menuOptions.setStyle("-fx-padding: 20px; -fx-alignment: center;");
+        
+        mainPane.setCenter(menuOptions);
+        
+        // Legger til handlinger for knappene
+        registerNewCaseBtn.setOnAction(e -> navigateToRegisterNewCase());
+        submittedCasesBtn.setOnAction(e -> navigateToSubmittedCases());
+        searchBtn.setOnAction(e -> navigateToSearch());
+        
+        return mainPane;
     }
-
     
+    private void navigateToRegisterNewCase() {
+        System.out.println("Naviger til registrering av ny sak");
+        // Logikk
+    }
+    
+    private void navigateToSubmittedCases() {
+        System.out.println("Naviger til innsendte saker");
+        // Logikk
+    }
+    
+    private void navigateToSearch() {
+        System.out.println("Naviger til søk");
+        // Logikk
+    }
 }
