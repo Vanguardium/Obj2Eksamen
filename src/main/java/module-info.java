@@ -5,9 +5,9 @@ module com.example.objekt2eksamentest {
     //requires rt;
 
     // opens com.example.objekt2eksamentest to javafx.fxml;
-    opens com.example.objekt2eksamentest.controller to javafx.fxml;
-    opens com.example.objekt2eksamentest.pages to javafx.graphics, javafx.fxml;
+    opens no.usn.objekt2eksamen.frontend.controller to javafx.fxml;
+    opens no.usn.objekt2eksamen.frontend.pages to javafx.graphics, javafx.fxml;
     
-    exports com.example.objekt2eksamentest.controller;
-    exports com.example.objekt2eksamentest.pages;
+    exports no.usn.objekt2eksamen.frontend.controller;
+    exports no.usn.objekt2eksamen.frontend.pages;
 }
