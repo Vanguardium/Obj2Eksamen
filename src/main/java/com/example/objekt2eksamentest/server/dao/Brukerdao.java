@@ -26,21 +26,31 @@ public class Brukerdao implements Dao<Bruker> {
     }
 
     @Override
+    public void add(Bruker bruker) {
+
+    }
+
+    @Override
+    public void remove(Bruker bruker) {
+
+    }
+
+    @Override
     public Bruker get(int id){
         return null; //vi har ingen id i bruker
     }
 
-    @Override
+
     public Bruker getByUsername(String brukernavn){
         try{
             PreparedStatement statement = connection.prepareStatement("SELECT * FROM bruker WHERE brukernavn = ?");
-            ps.setString(1, brukernavn);
+            statement.setString(1, brukernavn);
             ResultSet rs = statement.executeQuery();
 
             if(rs.next()){
                 Bruker bruker = new Bruker();
                 bruker.setBrukernavn(rs.getString("brukernavn"));
-                bruker.setRolle(Bruker.Rolle.valueOf(rs.getString("rolle")));
+                bruker.setRolle(String.valueOf(Bruker.Rolle.valueOf(rs.getString("rolle"))));
                 return bruker;
             }
 
@@ -60,7 +70,7 @@ public class Brukerdao implements Dao<Bruker> {
             while (rs.next()) {
                 Bruker bruker = new Bruker();
                 bruker.setBrukernavn(rs.getString("brukernavn"));
-                bruker.setRolle(Bruker.Rolle.valueOf(rs.getString("rolle")));
+                bruker.setRolle(String.valueOf(Bruker.Rolle.valueOf(rs.getString("rolle"))));
                 brukere.add(bruker);
             }
         } catch (SQLException e) {
@@ -69,6 +79,10 @@ public class Brukerdao implements Dao<Bruker> {
         return brukere;
     }
 
-    
+    @Override
+    public void update(Bruker bruker) {
+
+    }
+
 
 }
