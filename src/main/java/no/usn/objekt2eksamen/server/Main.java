@@ -1,6 +1,7 @@
 package no.usn.objekt2eksamen.server;
 
 import no.usn.objekt2eksamen.server.dao.BrukerDao;
+import no.usn.objekt2eksamen.server.dao.Kategoridao;
 import no.usn.objekt2eksamen.server.dao.Sakdao;
 import no.usn.objekt2eksamen.server.dao.Statusdao;
 import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
@@ -24,7 +25,9 @@ public class Main {
         Statusdao statusDao = new Statusdao(connection);
         Status status = statusDao.get(1);
 
-        Sakdao sakDao = new Sakdao(connection, statusDao);
+        Kategoridao kategoridao = new Kategoridao(connection);
+
+        Sakdao sakDao = new Sakdao(connection, statusDao, kategoridao);
         Sak sak = sakDao.get(1);
         List<Sak> saker = sakDao.getAll();
 

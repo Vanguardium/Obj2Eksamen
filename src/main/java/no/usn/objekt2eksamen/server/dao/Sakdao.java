@@ -17,10 +17,12 @@ import java.util.List;
 public class Sakdao implements Dao<Sak> {
     Connection connection;
     Statusdao statusdao;
+    Kategoridao kategoridao;
 
-    public Sakdao(Connection connection, Statusdao statusdao) {
+    public Sakdao(Connection connection, Statusdao statusdao, Kategoridao kategoridao) {
         this.connection = connection;
         this.statusdao = statusdao;
+        this.kategoridao = kategoridao;
     }
 
     @Override
@@ -190,9 +192,11 @@ public class Sakdao implements Dao<Sak> {
         sak.setTittel(rs.getString("tittel"));
         sak.setBeskrivelse(rs.getString("beskrivelse"));
         sak.setPrioritet(Sak.Prioritet.valueOf(rs.getString("prioritet")));
-        sak.setKategoriId(rs.getInt("kategori_id"));
+        int kategoriId = rs.getInt("kategori_id");
+        if(kategoriId != 0) {
+            sak.setKategori(kategoridao.get(kategoriId));
+        }
         int statusId = rs.getInt("status_id");
-        sak.setStatusId(statusId);
         if(statusId != 0) {
             sak.setStatus(statusdao.get(statusId));
         }

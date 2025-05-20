@@ -28,6 +28,9 @@ public class Kategori {
 
     @Override
     public String toString() {
-        return kategoriNavn;
+        return "Kategori{" +
+                "kategoriId=" + kategoriId +
+                ", kategoriNavn='" + kategoriNavn + '\'' +
+                '}';
     }
 }
