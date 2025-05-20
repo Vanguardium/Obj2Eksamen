@@ -1,4 +1,4 @@
-package no.usn.objekt2eksamen.frontend.pages;
+package no.usn.objekt2eksamen.frontend.model;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -11,7 +11,7 @@ import java.io.IOException;
 public class MainApplication extends Application {
     @Override
     public void start(Stage vindu) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/main-view.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/view/mainapplication-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 800, 500);
         vindu.setTitle("Sakshåndtering");
         vindu.setScene(scene);

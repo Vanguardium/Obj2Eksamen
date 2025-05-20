@@ -1,4 +1,4 @@
-package no.usn.objekt2eksamen.frontend.pages;
+package no.usn.objekt2eksamen.frontend.model;
 
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
