@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,80 +75,107 @@ public class Sakdao implements Dao<Sak> {
 
             Bruker innloggetBruker = null;
             for (Bruker b : allebrukere) {
-                if (b.getBrukernavn().equals(søkeParams.getReporter())) {
+                if (b.getBrukernavn().equals(søkeParams.getBrukernavn())) {
                     innloggetBruker = b;
                     break;
                 }
             }
 
+            StringBuilder stringBuilder = new StringBuilder();
+            List<Object> params = new ArrayList<>();
+
             if (innloggetBruker == null) {
-                StringBuilder sql = new StringBuilder("SELECT * FROM saker WHERE 1=1");
-                List<Object> params = new ArrayList<>();
-
-                List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
-                if (prioriteter != null && !prioriteter.isEmpty()) {
-                    sql.append(" AND prioritet IN (");
-                    for (int i = 0; i < prioriteter.size(); i++) {
-                        sql.append(i > 0 ? ", ?" : "?");
-                        params.add(prioriteter.get(i).toString());
-                    }
-                    sql.append(")");
-                }
-
-                if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
-                    sql.append(" AND reporter LIKE ?");
-                    params.add("%" + søkeParams.getReporter() + "%");
-                }
-
-                return executeQuery(sql.toString(), params);
-            }
-
-            Bruker.Rolle rolle;
+                stringBuilder = new StringBuilder("SELECT * FROM saker WHERE 1=1");
+            }else{
+                Bruker.Rolle rolle;
             try {
                 rolle = Bruker.Rolle.valueOf(innloggetBruker.getRolle());
             } catch (IllegalArgumentException e) {
                 return getAll();
             }
 
-            StringBuilder sql = new StringBuilder("SELECT * FROM saker WHERE ");
-            List<Object> params = new ArrayList<>();
+            stringBuilder.append("SELECT * FROM saker WHERE ");
 
+            //bruker Sjekk, hvilken rolle har brukeren?
             if (rolle == Bruker.Rolle.UTVIKLER) {
-                sql.append("mottaker = ?");
+                stringBuilder.append("mottaker = ?");
                 params.add(innloggetBruker.getBrukernavn());
             } else if (rolle == Bruker.Rolle.TESTER) {
-                sql.append("(status_id = (SELECT status_id FROM status WHERE status_kode = 'FIXED') OR reporter = ?)");
+                stringBuilder.append("(status_id = (SELECT status_id FROM status WHERE status_kode = 'FIXED') OR reporter = ?)");
                 params.add(innloggetBruker.getBrukernavn());
             } else { // LEDER
-                sql.append("(mottaker IS NULL OR status_id IN (SELECT status_id FROM status WHERE status_kode IN ('TEST_FAILED', 'RESOLVED')))");
+                stringBuilder.append("(mottaker IS NULL OR status_id IN (SELECT status_id FROM status WHERE status_kode IN ('TEST_FAILED', 'RESOLVED')))");
             }
 
+            //prioritet filtrering
             List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
             if (prioriteter != null && !prioriteter.isEmpty()) {
-                sql.append(" AND prioritet IN (");
+                stringBuilder.append(" AND prioritet IN (");
                 for (int i = 0; i < prioriteter.size(); i++) {
-                    sql.append(i > 0 ? ", ?" : "?");
+                    stringBuilder.append(i > 0 ? ", ?" : "?");
                     params.add(prioriteter.get(i).toString());
                 }
-                sql.append(")");
+                stringBuilder.append(")");
             }
 
+            //Kategori filtrering
+            List<Integer> kategorier = søkeParams.getKategorier();
+            if(kategorier != null && !kategorier.isEmpty()){
+                stringBuilder.append(" AND kategorier_id IN (");
+                for (int i=0; i < kategorier.size(); i++){
+                    stringBuilder.append(i> 0 ? ", ?" : "?");
+                    params.add(kategorier.get(i));
+                }
+                stringBuilder.append(")");
+            }
+
+            //Status filtrering
+            List<Integer> statuser = søkeParams.getStatus();
+            if(statuser != null && !statuser.isEmpty()){
+                stringBuilder.append(" AND status_id IN (");
+                for (int i=0; i < statuser.size(); i++){
+                    stringBuilder.append(i> 0 ? ", ?" : "?");
+                    params.add(statuser.get(i));
+                }
+                stringBuilder.append(")");
+            }
+
+            //reporter
             if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
-                sql.append(" AND reporter LIKE ?");
+                stringBuilder.append(" AND reporter LIKE ?");
                 params.add("%" + søkeParams.getReporter() + "%");
             }
 
-            return executeQuery(sql.toString(), params);
+
+            if(søkeParams.getOpprettet() != null){
+                stringBuilder.append(" AND opprettet >= ?");}
+                params.add(søkeParams.getOpprettet());
+            }
+            if(søkeParams.getOppdatert() != null){
+                stringBuilder.append(" AND oppdatert <= ?");
+                params.add(søkeParams.getOppdatert());
+            }
+
+            return executeQuery(stringBuilder.toString(), params);
+
         } catch (Exception e) {
             e.printStackTrace();
         }
         return List.of();
     }
 
-    private List<Sak> executeQuery(String sql, List<Object> params) throws SQLException {
-        PreparedStatement statement = connection.prepareStatement(sql);
+    private List<Sak> executeQuery(String stringBuilder, List<Object> params) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(stringBuilder);
+
         for (int i = 0; i < params.size(); i++) {
-            statement.setString(i + 1, params.get(i).toString());
+            Object param = params.get(i);
+            if (param instanceof LocalDateTime){
+                statement.setTimestamp(i + 1, java.sql.Timestamp.valueOf((LocalDateTime) param));
+            } else if (param instanceof Integer){
+                statement.setInt(i + 1, (Integer) param);
+            } else {
+                statement.setString(i + 1, param.toString());
+            }
         }
 
         ResultSet rs = statement.executeQuery();

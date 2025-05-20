@@ -27,7 +27,8 @@ public class Main {
         Sak sak = sakDao.get(1);
         List<Sak> saker = sakDao.getAll();
 
-        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), "tes", "utv");
+        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), "tes", "utv",
+                List.of(1, 2), List.of(1, 2), null, null);
         List<Sak> sakerMedSøkeParams = sakDao.getMedSøkeParams(søkeParams);
 
 
