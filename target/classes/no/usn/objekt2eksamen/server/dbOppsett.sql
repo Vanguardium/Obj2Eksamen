@@ -67,9 +67,9 @@ INSERT INTO bruker (brukernavn, rolle) VALUES
 
 -- Sett inn eksempelsaker
 INSERT INTO saker (tittel, beskrivelse, prioritet, kategori_id, status_id, reporter, mottaker) VALUES
-    ('Feil i påloggingsskjerm', 'Knappen fungerer ikke på mobil', 'LAV', 1, 1, 'tester1', NULL),
-    ('Server feiler under høy belastning', '500-feil ved 1000 brukere', 'HØY', 2, 2, 'tester2', 'utvikler1'),
-    ('Ny funksjon: Eksport til PDF', 'Kunder ønsker PDF-eksport', 'MIDDELS', 3, 3, 'tester1', 'utvikler2');
+    ('Feil i påloggingsskjerm', 'Knappen fungerer ikke på mobil', 'LAV', 1, 1, 'tester', NULL),
+    ('Server feiler under høy belastning', '500-feil ved 1000 brukere', 'HØY', 2, 2, 'tester', 'utvikler'),
+    ('Ny funksjon: Eksport til PDF', 'Kunder ønsker PDF-eksport', 'MIDDELS', 3, 3, 'tester', 'utvikler');
 
 -- Opprett indekser for bedre ytelse
     CREATE INDEX idx_saker_reporter ON saker(reporter);
