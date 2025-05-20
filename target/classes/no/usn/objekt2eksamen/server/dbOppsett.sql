@@ -51,27 +51,25 @@ INSERT INTO kategori (kategori_navn) VALUES
     ('Funksjonsforespørsel');
 
 INSERT INTO status (status_navn, status_kode, status_beskrivelse) VALUES
-    ('Innsendt', 'INNSENDT', 'Opprettet og venter pa tildeling.'),
-    ('Tildelt', 'TILDELT', 'Tildelt til en utvikler.'),
-    ('Pågår', 'PÅGÅR', 'Utvikleren jobber med det.'),
-    ('Rettet', 'RETTET', 'Utvikleren fullførte oppgaven.'),
-    ('Løst', 'LØST', 'Testeren bekreftet rettelsen.'),
-    ('Test mislyktes', 'TEST_MISLYKTES', 'Testeren avviste rettelsen.'),
-    ('Lukket', 'LUKKET', 'Ledere lukket saken.');
+    ('Innsendt', 'SUBMITTED', 'Opprettet og venter pa tildeling.'),
+    ('Tildelt', 'ASSIGNED', 'Tildelt til en utvikler.'),
+    ('Pågår', 'IN_PROGRESS', 'Utvikleren jobber med det.'),
+    ('Rettet', 'FIXED', 'Utvikleren fullførte oppgaven.'),
+    ('Løst', 'RESOLVED', 'Testeren bekreftet rettelsen.'),
+    ('Test mislyktes', 'TEST_FAILED', 'Testeren avviste rettelsen.'),
+    ('Lukket', 'CLOSED', 'Ledere lukket saken.');
 
 -- Sett inn eksempelbrukere
 INSERT INTO bruker (brukernavn, rolle) VALUES
-    ('tester1', 'TESTER'),
-    ('tester2', 'TESTER'),
-    ('utvikler1', 'UTVIKLER'),
-    ('utvikler2', 'UTVIKLER'),
-    ('leder1', 'LEDER');
+    ('tester', 'TESTER'),
+    ('utvikler', 'UTVIKLER'),
+    ('leder', 'LEDER');
 
 -- Sett inn eksempelsaker
 INSERT INTO saker (tittel, beskrivelse, prioritet, kategori_id, status_id, reporter, mottaker) VALUES
-    ('Feil i påloggingsskjerm', 'Knappen fungerer ikke på mobil', 'LAV', 1, 1, 'tester1', NULL),
-    ('Server feiler under høy belastning', '500-feil ved 1000 brukere', 'HØY', 2, 2, 'tester2', 'utvikler1'),
-    ('Ny funksjon: Eksport til PDF', 'Kunder ønsker PDF-eksport', 'MIDDELS', 3, 3, 'tester1', 'utvikler2');
+    ('Feil i påloggingsskjerm', 'Knappen fungerer ikke på mobil', 'LAV', 1, 1, 'tester', NULL),
+    ('Server feiler under høy belastning', '500-feil ved 1000 brukere', 'HØY', 2, 2, 'tester', 'utvikler'),
+    ('Ny funksjon: Eksport til PDF', 'Kunder ønsker PDF-eksport', 'MIDDELS', 3, 3, 'tester', 'utvikler');
 
 -- Opprett indekser for bedre ytelse
     CREATE INDEX idx_saker_reporter ON saker(reporter);
