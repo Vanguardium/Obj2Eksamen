@@ -1,3 +1,5 @@
+//TODO: Endre navn på alle dao klasser til Dao
+
 package no.usn.objekt2eksamen.server.dao;
 
 import no.usn.objekt2eksamen.server.modell.Sak;

@@ -139,7 +139,7 @@ public class Sak {
                 "sakId=" + sakId +
                 ", tittel='" + tittel + '\'' +
                 ", beskrivelse='" + beskrivelse + '\'' +
-                ", prioritetId=" + prioritetId +
+                ", prioritet=" + prioritet +
                 ", kategoriId=" + kategoriId +
                 ", statusId=" + statusId +
                 ", reporter='" + reporter + '\'' +
