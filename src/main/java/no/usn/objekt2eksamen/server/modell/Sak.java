@@ -142,6 +142,7 @@ public class Sak {
                 ", prioritet=" + prioritet +
                 ", kategoriId=" + kategoriId +
                 ", statusId=" + statusId +
+                ", status=" + status +
                 ", reporter='" + reporter + '\'' +
                 ", mottaker='" + motaker + '\'' +
                 ", opprettet=" + opprettet +

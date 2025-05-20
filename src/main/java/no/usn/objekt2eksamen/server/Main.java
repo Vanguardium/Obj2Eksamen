@@ -18,14 +18,18 @@ public class Main {
         BrukerDao brukerDao = new BrukerDao(connection);
         Bruker bruker = brukerDao.getByUsername("leder1");
 
-        Sakdao sakDao = new Sakdao(connection);
-        Sak sak = sakDao.get(1);
-
         Statusdao statusDao = new Statusdao(connection);
         Status status = statusDao.get(1);
 
+        Sakdao sakDao = new Sakdao(connection, statusDao);
+        Sak sak = sakDao.get(1);
 
-        System.out.println(bruker + " " + sak + " " + status);
+
+
+        System.out.println(bruker);
+        System.out.println(sak);
+        System.out.println(status);
+
         connection.close();
     }
 }
