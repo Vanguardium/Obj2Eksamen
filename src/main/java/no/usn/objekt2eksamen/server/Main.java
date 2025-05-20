@@ -1,8 +1,10 @@
 package no.usn.objekt2eksamen.server;
 
 import no.usn.objekt2eksamen.server.dao.BrukerDao;
+import no.usn.objekt2eksamen.server.dao.Sakdao;
 import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
 import no.usn.objekt2eksamen.server.modell.Bruker;
+import no.usn.objekt2eksamen.server.modell.Sak;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -13,7 +15,11 @@ public class Main {
         Connection connection = DbUtil.getConnection();
         BrukerDao brukerDao = new BrukerDao(connection);
         Bruker bruker = brukerDao.getByUsername("leder1");
-        System.out.println(bruker);
+
+        Sakdao sakDao = new Sakdao(connection);
+        Sak sak = sakDao.get(1);
+
+        System.out.println(bruker + " " + sak);
         connection.close();
     }
 }

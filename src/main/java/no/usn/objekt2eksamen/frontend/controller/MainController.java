@@ -1,7 +1,7 @@
 package no.usn.objekt2eksamen.frontend.controller;
 
 //TODO: ryddeopp imports
-import com.example.objekt2eksamentest.pages.*;
+import no.usn.objekt2eksamen.frontend.pages.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;

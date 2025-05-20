@@ -27,7 +27,7 @@ public class Sak {
     public Sak(int sakId, String tittel, String beskrivelse, int prioritetId, int kategoriId, int statusId,
             String reporter, String motaker, LocalDateTime opprettet, LocalDateTime oppdatert,
             String utviklerkommentar, String testerTilbakemelding) {
-        setSakId(sakId);
+        setId(sakId);
         setTittel(tittel);
         setBeskrivelse(beskrivelse);
         setPrioritetId(prioritetId);
@@ -42,7 +42,7 @@ public class Sak {
     }
 
     //getters og setters
-    public int getSakId() {
+    public int getId() {
         return sakId;
     }
     public String getTittel() {
@@ -79,7 +79,8 @@ public class Sak {
     public String getTesterTilbakemelding() {
         return testerTilbakemelding;
     }
-    public void setSakId(int sakId) {
+
+    public void setId(int sakId) {
         this.sakId = sakId;
     }
     public void setTittel(String tittel) {
@@ -132,6 +133,24 @@ public class Sak {
     }
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    @Override
+    public String toString() {
+        return "Sak{" +
+                "sakId=" + sakId +
+                ", tittel='" + tittel + '\'' +
+                ", beskrivelse='" + beskrivelse + '\'' +
+                ", prioritetId=" + prioritetId +
+                ", kategoriId=" + kategoriId +
+                ", statusId=" + statusId +
+                ", reporter='" + reporter + '\'' +
+                ", mottaker='" + motaker + '\'' +
+                ", opprettet=" + opprettet +
+                ", oppdatert=" + oppdatert +
+                ", utviklerkommentar='" + utviklerkommentar + '\'' +
+                ", testerTilbakemelding='" + testerTilbakemelding + '\'' +
+                '}';
     }
     
 }
