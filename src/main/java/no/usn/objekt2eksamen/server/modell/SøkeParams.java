@@ -5,19 +5,19 @@ import java.util.List;
 public class SøkeParams {
 
     private List<Sak.Prioritet> priotriteter;
-    private String brukernavn;
+    private String reporter;
 
-    public SøkeParams(List<Sak.Prioritet> priotriteter, String brukernavn) {
+    public SøkeParams(List<Sak.Prioritet> priotriteter, String reporter) {
         this.priotriteter = priotriteter;
-        this.brukernavn = brukernavn;
+        this.reporter = reporter;
     }
 
-    public String getBrukernavn() {
-        return brukernavn;
+    public String getReporter() {
+        return reporter;
     }
 
-    public void setBrukernavn(String brukernavn) {
-        this.brukernavn = brukernavn;
+    public void setReporter(String reporter) {
+        this.reporter = reporter;
     }
 
     public List<Sak.Prioritet> getPriotriteter() {

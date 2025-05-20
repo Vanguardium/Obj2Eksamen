@@ -71,16 +71,29 @@ public class Sakdao implements Dao<Sak> {
                 return getAll();
             }
 
-            StringBuilder stringBuilder = new StringBuilder("SELECT * FROM saker WHERE prioritet IN (");
-            for (int i = 0; i < prioriteter.size(); i++) {
-                stringBuilder.append(i > 0 ? ", ?" : "?");
-            }
-            stringBuilder.append(")");
+            StringBuilder stringBuilder = new StringBuilder("SELECT * FROM saker ");
+            if(!prioriteter.isEmpty()) {
+                stringBuilder.append("WHERE prioritet IN (");
 
+                for (int i = 0; i < prioriteter.size(); i++) {
+                    stringBuilder.append(i > 0 ? ", ?" : "?");
+                }
+                stringBuilder.append(")");
+
+                if (søkeParams.getReporter() != null) {
+                    stringBuilder.append(" AND reporter LIKE ?");
+                }
+            }
             PreparedStatement statement = connection.prepareStatement(stringBuilder.toString());
 
-            for (int i = 0; i < prioriteter.size(); i++) {
-                statement.setString(i + 1, prioriteter.get(i).toString());
+            if (!prioriteter.isEmpty()) {
+                for (int i = 0; i < prioriteter.size(); i++) {
+                    statement.setString(i + 1, prioriteter.get(i).toString());
+                }
+            }
+
+            if(søkeParams.getReporter() != null) {
+                statement.setString(prioriteter.size() + 1, "%" + søkeParams.getReporter() + "%");
             }
 
             ResultSet rs = statement.executeQuery();
