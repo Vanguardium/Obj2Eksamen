@@ -25,7 +25,7 @@ public class SakTjeneste {
         this.statusDao = new Statusdao(connection);
         this.sakdao = new Sakdao(connection, statusDao);
         this.brukerDao = new BrukerDao(connection);
-        this.kategoridao = new Kategoridao();
+        this.kategoridao = new Kategoridao(connection);
     }
     // Metode for å hente saker, til riktig bruker
     public List<Sak> getSaker(String brukernavn) {

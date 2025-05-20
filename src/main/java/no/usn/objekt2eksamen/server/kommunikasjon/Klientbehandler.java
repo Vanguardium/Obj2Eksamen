@@ -31,7 +31,7 @@ public class Klientbehandler implements Runnable {
         
         // Initialiserer DAO-er og tjenester
         statusdao = new Statusdao(connection);
-        kategoridao = new Kategoridao();
+        kategoridao = new Kategoridao(connection);
         BrukerDao brukerDao = new BrukerDao(connection);
         brukerTjeneste = new BrukerTjeneste(brukerDao);
         sakTjeneste = new SakTjeneste(connection);
