@@ -13,16 +13,15 @@ import no.usn.objekt2eksamen.server.modell.Bruker;
 import no.usn.objekt2eksamen.server.modell.Kategori;
 import no.usn.objekt2eksamen.server.modell.Sak;
 import no.usn.objekt2eksamen.server.modell.Status;
-import no.usn.objekt2eksamen.server.modell.SøkeParams;
+//import no.usn.objekt2eksamen.server.modell.SøkeParams;
 
 public class SakTjeneste {
-    private Connection connection;
     private Sakdao sakdao;
     private BrukerDao brukerDao;
     private Statusdao statusDao;
     private Kategoridao kategoridao;
+
     public SakTjeneste (Connection connection) {
-        this.connection = connection;
         this.statusDao = new Statusdao(connection);
         this.sakdao = new Sakdao(connection, statusDao);
         this.brukerDao = new BrukerDao(connection);
@@ -37,10 +36,12 @@ public class SakTjeneste {
 
         if (bruker.getRolle().equals("LEDER")) {
             return sakdao.getAll();
-        }else if (bruker.getRolle().equals("UTVIKLER")) {
-            return sakdao.getAll(); // VIKTIG MÅ ENDRES TIL BARE DET UTVIKLER SKAL SE TODO
+        } else if (bruker.getRolle().equals("UTVIKLER")) {
+           return sakdao.getAll();
+           // return sakdao.getUtvikler(brukernavn); // TODO VIKTIG
         } else if (bruker.getRolle().equals("TESTER")) {
-            return sakdao.getAll(); // SAMME HER TODO
+            //return sakdao.getTester(brukernavn); // TODO VIKTIG
+            return sakdao.getAll(); 
         } 
         return new ArrayList<>();
     }
