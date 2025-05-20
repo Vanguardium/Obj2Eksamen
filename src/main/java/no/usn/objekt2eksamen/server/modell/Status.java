@@ -3,12 +3,12 @@ package no.usn.objekt2eksamen.server.modell;
 public class Status {
     private int statusId;
     private String statusNavn;
-    private int statusKode;
+    private String statusKode;
 
     public Status() {
     }
 
-    public Status(int statusId, String statusNavn, int statusKode) {
+    public Status(int statusId, String statusNavn, String statusKode) {
         setStatusId(statusId);
         setStatusNavn(statusNavn);
         setStatusKode(statusKode);
@@ -21,7 +21,7 @@ public class Status {
     public String getStatusNavn() {
         return statusNavn;
     }
-    public int getStatusKode() {
+    public String getStatusKode() {
         return statusKode;
     }
     public void setStatusId(int statusId) {
@@ -30,7 +30,7 @@ public class Status {
     public void setStatusNavn(String statusNavn) {
         this.statusNavn = statusNavn;
     }
-    public void setStatusKode(int statusKode) {
+    public void setStatusKode(String statusKode) {
         this.statusKode = statusKode;
     }
 
