@@ -31,6 +31,8 @@ public class Main {
         Sak sak = sakDao.get(1);
         List<Sak> saker = sakDao.getAll();
 
+        sakDao.updateStatusId(2,2);
+
         SøkeParams søkeParams = new SøkeParams(
                 List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV),
                 "tes",
@@ -43,6 +45,7 @@ public class Main {
                 LocalDateTime.parse("2025-06-20T10:43:20")
         );
         List<Sak> sakerMedSøkeParams = sakDao.getMedSøkeParams(søkeParams);
+
 
 
         System.out.println(bruker);

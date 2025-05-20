@@ -26,7 +26,7 @@ public class Sakdao implements Dao<Sak> {
     }
 
     @Override
-    public void add(Sak sak) {
+    public void add(Sak sak) {//TODO: er et krav
 
     }
 
@@ -186,6 +186,19 @@ public class Sakdao implements Dao<Sak> {
 
     }
 
+    public void updateStatusId(int sakId, int statusId) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET status_id = ? WHERE saks_id = ?");
+            statement.setInt(1, statusId);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    //TODO: oppdatere utviklerkommentar og tester tilbakemelding, Registrere ny sak, asigne nye utvikler, tildel misslykkede saker...
+
     private Sak mapSak(ResultSet rs) throws SQLException {
         Sak sak = new Sak();
         sak.setId(rs.getInt("saks_id"));
@@ -195,10 +208,12 @@ public class Sakdao implements Dao<Sak> {
         int kategoriId = rs.getInt("kategori_id");
         if(kategoriId != 0) {
             sak.setKategori(kategoridao.get(kategoriId));
+            sak.setKategoriId(kategoriId);
         }
         int statusId = rs.getInt("status_id");
         if(statusId != 0) {
             sak.setStatus(statusdao.get(statusId));
+            sak.setStatusId(statusId);
         }
         sak.setReporter(rs.getString("reporter"));
         sak.setMotaker(rs.getString("mottaker"));
