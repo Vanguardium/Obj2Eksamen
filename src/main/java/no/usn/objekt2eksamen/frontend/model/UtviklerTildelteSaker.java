@@ -1,4 +1,4 @@
-package no.usn.objekt2eksamen.frontend.pages;
+package no.usn.objekt2eksamen.frontend.model;
 
 
 import javafx.application.Application;
@@ -9,13 +9,13 @@ import javafx.stage.*;
 
 
 
-public class TesterEtterSok extends Application{
+public class UtviklerTildelteSaker extends Application{
 @Override
 public void start(Stage vindu) throws Exception {
     Pane panel = new BorderPane();
 
     Scene scene = new Scene(panel, 800, 500);
-    vindu.setTitle("Sakshåndtering - Tester - Etter søk");
+    vindu.setTitle("Sakshåndtering - Utvikler - Mine tildelte saker");
     vindu.setScene(scene);
     vindu.show();
 }

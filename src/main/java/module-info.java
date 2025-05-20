@@ -6,8 +6,8 @@ module com.example.objekt2eksamentest {
 
     // opens com.example.objekt2eksamentest to javafx.fxml;
     opens no.usn.objekt2eksamen.frontend.controller to javafx.fxml;
-    opens no.usn.objekt2eksamen.frontend.pages to javafx.graphics, javafx.fxml;
+    opens no.usn.objekt2eksamen.frontend.model to javafx.graphics, javafx.fxml;
     
     exports no.usn.objekt2eksamen.frontend.controller;
-    exports no.usn.objekt2eksamen.frontend.pages;
+    exports no.usn.objekt2eksamen.frontend.model;
 }
