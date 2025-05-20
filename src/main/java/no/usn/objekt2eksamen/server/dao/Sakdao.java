@@ -68,70 +68,95 @@ public class Sakdao implements Dao<Sak> {
     /* Denne metoden lager en liste av saker basert på parameterne satt inn.
     * Den virker ved å slå sammen sql-spørringene med StringBuilder og Stringbuilder.append*/
     public List<Sak> getMedSøkeParams(SøkeParams søkeParams) {
-        try{
+        try {
             BrukerDao brukerDao = new BrukerDao(connection);
-            Bruker bruker = brukerDao.getByUsername(søkeParams.getReporter());
-            if (bruker == null) {
-                return getAll();
+            List<Bruker> allebrukere = brukerDao.getAll();
+
+            Bruker innloggetBruker = null;
+            for (Bruker b : allebrukere) {
+                if (b.getBrukernavn().equals(søkeParams.getReporter())) {
+                    innloggetBruker = b;
+                    break;
+                }
+            }
+
+            if (innloggetBruker == null) {
+                StringBuilder sql = new StringBuilder("SELECT * FROM saker WHERE 1=1");
+                List<Object> params = new ArrayList<>();
+
+                List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
+                if (prioriteter != null && !prioriteter.isEmpty()) {
+                    sql.append(" AND prioritet IN (");
+                    for (int i = 0; i < prioriteter.size(); i++) {
+                        sql.append(i > 0 ? ", ?" : "?");
+                        params.add(prioriteter.get(i).toString());
+                    }
+                    sql.append(")");
+                }
+
+                if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
+                    sql.append(" AND reporter LIKE ?");
+                    params.add("%" + søkeParams.getReporter() + "%");
+                }
+
+                return executeQuery(sql.toString(), params);
             }
 
             Bruker.Rolle rolle;
             try {
-                rolle = Bruker.Rolle.valueOf(bruker.getRolle());
+                rolle = Bruker.Rolle.valueOf(innloggetBruker.getRolle());
             } catch (IllegalArgumentException e) {
                 return getAll();
             }
 
-            StringBuilder stringBuilder = new StringBuilder("SELECT * FROM saker WHERE ");
+            StringBuilder sql = new StringBuilder("SELECT * FROM saker WHERE ");
             List<Object> params = new ArrayList<>();
 
             if (rolle == Bruker.Rolle.UTVIKLER) {
-                stringBuilder.append("mottaker = ?");
-                params.add(søkeParams.getReporter());
+                sql.append("mottaker = ?");
+                params.add(innloggetBruker.getBrukernavn());
             } else if (rolle == Bruker.Rolle.TESTER) {
-                stringBuilder.append("(status_id = (SELECT status_id FROM status WHERE status_kode = 'FIXED') OR reporter = ?)");
-                params.add(søkeParams.getReporter());
-            } else { //LEDER
-                stringBuilder.append("(mottaker IS NULL OR status_id IN (SELECT status_id FROM status " +
-                        "WHERE status_kode IN ('TEST_FAILED', 'LØST')))");
+                sql.append("(status_id = (SELECT status_id FROM status WHERE status_kode = 'FIXED') OR reporter = ?)");
+                params.add(innloggetBruker.getBrukernavn());
+            } else { // LEDER
+                sql.append("(mottaker IS NULL OR status_id IN (SELECT status_id FROM status WHERE status_kode IN ('TEST_FAILED', 'RESOLVED')))");
             }
 
             List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
-
-            if(!prioriteter.isEmpty()){
-                stringBuilder.append(" AND prioritet IN (");
-
+            if (prioriteter != null && !prioriteter.isEmpty()) {
+                sql.append(" AND prioritet IN (");
                 for (int i = 0; i < prioriteter.size(); i++) {
-                    stringBuilder.append(i > 0 ? ", ?" : "?");
+                    sql.append(i > 0 ? ", ?" : "?");
                     params.add(prioriteter.get(i).toString());
                 }
-                stringBuilder.append(")");
+                sql.append(")");
             }
 
-            if(søkeParams.getReporter() != null) {
-                stringBuilder.append(" AND reporter LIKE ?");
+            if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
+                sql.append(" AND reporter LIKE ?");
                 params.add("%" + søkeParams.getReporter() + "%");
             }
-            PreparedStatement statement = connection.prepareStatement(stringBuilder.toString());
 
-            for (int i= 0; i<params.size(); i++){
-            if(params.get(i) instanceof Sak.Prioritet){
-            statement.setString(i + 1, params.get(i).toString());
-            } else {
-                statement.setString(i + 1, (String) params.get(i));
-            }
-        }
-            ResultSet rs = statement.executeQuery();
-            List<Sak> saker = new ArrayList<>();
-
-            while(rs.next()){
-                saker.add(mapSak(rs));
-            }
-            return saker;
-    }catch (Exception e){
+            return executeQuery(sql.toString(), params);
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return List.of();
+    }
+
+    private List<Sak> executeQuery(String sql, List<Object> params) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(sql);
+        for (int i = 0; i < params.size(); i++) {
+            statement.setString(i + 1, params.get(i).toString());
+        }
+
+        ResultSet rs = statement.executeQuery();
+        List<Sak> saker = new ArrayList<>();
+
+        while (rs.next()) {
+            saker.add(mapSak(rs));
+        }
+        return saker;
     }
 
     @Override

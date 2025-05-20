@@ -18,7 +18,7 @@ public class Main {
     public static void main(String[] args) throws SQLException {
         Connection connection = DbUtil.getConnection();
         BrukerDao brukerDao = new BrukerDao(connection);
-        Bruker bruker = brukerDao.getByUsername("leder1");
+        Bruker bruker = brukerDao.getByUsername("leder");
 
         Statusdao statusDao = new Statusdao(connection);
         Status status = statusDao.get(1);
@@ -27,7 +27,7 @@ public class Main {
         Sak sak = sakDao.get(1);
         List<Sak> saker = sakDao.getAll();
 
-        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), "rap");
+        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), "tes", "utv");
         List<Sak> sakerMedSøkeParams = sakDao.getMedSøkeParams(søkeParams);
 
 
