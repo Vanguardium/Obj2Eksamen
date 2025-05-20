@@ -6,7 +6,7 @@ public class DbUtil {
     private static final String JDBC_URL = "jdbc:mysql://localhost:3306/sakshåndtering";
     private static final String JDBC_BASE_URL = "jdbc:mysql://localhost:3306";
     private static final String BRUKERNAVN = "root";
-    private static final String PASSORD = "root"; // Sett mysql passordet ditt her
+    private static final String PASSORD = "40096886"; // Sett mysql passordet ditt her
     
 
 // Kobler til databasen

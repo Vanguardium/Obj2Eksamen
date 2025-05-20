@@ -1,7 +1,5 @@
 package no.usn.objekt2eksamen.frontend.controller;
 
-//TODO: ryddeopp imports
-import no.usn.objekt2eksamen.frontend.pages.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -11,10 +9,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.StackPane;
+import no.usn.objekt2eksamen.frontend.model.*;
 import javafx.scene.Node;
-import no.usn.objekt2eksamen.frontend.pages.Leder;
-import no.usn.objekt2eksamen.frontend.pages.Tester;
-import no.usn.objekt2eksamen.frontend.pages.Utvikler;
 
 import java.io.IOException;
 import java.net.URL;
