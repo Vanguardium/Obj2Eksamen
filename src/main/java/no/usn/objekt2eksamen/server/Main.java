@@ -10,6 +10,7 @@ import no.usn.objekt2eksamen.server.modell.Status;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 
 public class Main {
     // TODO: Exception handling
@@ -23,12 +24,14 @@ public class Main {
 
         Sakdao sakDao = new Sakdao(connection, statusDao);
         Sak sak = sakDao.get(1);
+        List<Sak> saker = sakDao.getAll();
 
 
 
         System.out.println(bruker);
         System.out.println(sak);
         System.out.println(status);
+        saker.forEach(System.out::println);
 
         connection.close();
     }

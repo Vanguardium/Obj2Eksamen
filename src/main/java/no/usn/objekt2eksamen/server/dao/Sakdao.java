@@ -7,6 +7,7 @@ import no.usn.objekt2eksamen.server.modell.Sak;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Sakdao implements Dao<Sak> {
@@ -64,6 +65,36 @@ public class Sakdao implements Dao<Sak> {
 
     @Override
     public List<Sak> getAll() {
+        try{
+            PreparedStatement statement = connection.prepareStatement("SELECT * FROM saker");
+            ResultSet rs = statement.executeQuery();
+            List<Sak> saker = new ArrayList<>();
+
+            while(rs.next()){
+                Sak sak = new Sak();
+                sak.setId(rs.getInt("saks_id"));
+                sak.setTittel(rs.getString("tittel"));
+                sak.setBeskrivelse(rs.getString("beskrivelse"));
+                sak.setPrioritet(Sak.Prioritet.valueOf(rs.getString("prioritet")));
+                sak.setKategoriId(rs.getInt("kategori_id"));
+                int statusId = rs.getInt("status_id");
+                sak.setStatusId(statusId);
+                if(statusId != 0) {
+                    sak.setStatus(statusdao.get(statusId));
+                }
+                sak.setReporter(rs.getString("reporter"));
+                sak.setMotaker(rs.getString("mottaker"));
+                sak.setOpprettet(rs.getTimestamp("opprettet").toLocalDateTime());
+                sak.setOppdatert(rs.getTimestamp("oppdatert") != null ?
+                        rs.getTimestamp("oppdatert").toLocalDateTime() : null);
+                sak.setUtviklerkommentar(rs.getString("utviklerkommentar"));
+                sak.setTesterTilbakemelding(rs.getString("tester_tilbakemelding"));
+                saker.add(sak);
+            }
+            return saker;
+        }catch (Exception e){
+            e.printStackTrace();
+        }
         return List.of();
     }
 
