@@ -7,25 +7,29 @@ public class SøkeParams {
 
     private List<Sak.Prioritet> priotriteter;
     private String reporter;
-    private String brukernavn;
+    private String mottaker;
     private List<Integer> kategorier;
     private List<Integer> status;
-    private LocalDateTime opprettet;
-    private LocalDateTime oppdatert;
+    private LocalDateTime opprettetStart;
+    private LocalDateTime opprettetSlutt;
+    private LocalDateTime oppdatertStart;
+    private LocalDateTime oppdatertSlutt;
+
 
     public SøkeParams() {
     }
 
-    public SøkeParams(List<Sak.Prioritet> priotriteter, String reporter, String brukernavn, List<Integer> kategorier,
-            List<Integer> status, LocalDateTime opprettet, LocalDateTime oppdatert) {
+    public SøkeParams(List<Sak.Prioritet> priotriteter, String reporter, String mottaker, List<Integer> kategorier,
+                      List<Integer> status, LocalDateTime opprettetStart, LocalDateTime opprettetSlutt, LocalDateTime oppdatertStart, LocalDateTime oppdatertSlutt) {
         this.priotriteter = priotriteter;
         this.reporter = reporter;
-        this.brukernavn = brukernavn;
+        this.mottaker = mottaker;
         this.kategorier = kategorier;
         this.status = status;
-        this.opprettet = opprettet;
-        this.oppdatert = oppdatert;
-
+        this.opprettetStart = opprettetStart;
+        this.opprettetSlutt = opprettetSlutt;
+        this.oppdatertStart = oppdatertStart;
+        this.oppdatertSlutt = oppdatertSlutt;
     }
 
     public List<Integer> getKategorier() {
@@ -44,32 +48,32 @@ public class SøkeParams {
         this.status = status;
     }
 
-    public LocalDateTime getOpprettet() {
-        return opprettet;
+    public LocalDateTime getOpprettetStart() {
+        return opprettetStart;
     }
 
-    public void setOpprettet(LocalDateTime opprettet) {
-        this.opprettet = opprettet;
+    public void setOpprettetStart(LocalDateTime opprettetStart) {
+        this.opprettetStart = opprettetStart;
     }
 
-    public LocalDateTime getOppdatert() {
-        return oppdatert;
+    public LocalDateTime getOppdatertStart() {
+        return oppdatertStart;
     }
 
-    public void setOppdatert(LocalDateTime oppdatert) {
-        this.oppdatert = oppdatert;
+    public void setOppdatertStart(LocalDateTime oppdatertStart) {
+        this.oppdatertStart = oppdatertStart;
     }
 
     public String getReporter() {
         return reporter;
     }
 
-    public String getBrukernavn() {
-        return brukernavn;
+    public String getMottaker() {
+        return mottaker;
     }
 
-    public void setBrukernavn(String brukernavn) {
-        this.brukernavn = brukernavn;
+    public void setMottaker(String mottaker) {
+        this.mottaker = mottaker;
     }
 
     public void setReporter(String reporter) {
@@ -82,5 +86,21 @@ public class SøkeParams {
 
     public void setPriotriteter(List<Sak.Prioritet> priotriteter) {
         this.priotriteter = priotriteter;
+    }
+
+    public LocalDateTime getOpprettetSlutt() {
+        return opprettetSlutt;
+    }
+
+    public void setOpprettetSlutt(LocalDateTime opprettetSlutt) {
+        this.opprettetSlutt = opprettetSlutt;
+    }
+
+    public LocalDateTime getOppdatertSlutt() {
+        return oppdatertSlutt;
+    }
+
+    public void setOppdatertSlutt(LocalDateTime oppdatertSlutt) {
+        this.oppdatertSlutt = oppdatertSlutt;
     }
 }

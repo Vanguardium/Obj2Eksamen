@@ -70,12 +70,13 @@ public class Sakdao implements Dao<Sak> {
     * Den virker ved å slå sammen sql-spørringene med StringBuilder og Stringbuilder.append*/
     public List<Sak> getMedSøkeParams(SøkeParams søkeParams) {
         try {
+            //TODO: fiks til like brukernavn
             BrukerDao brukerDao = new BrukerDao(connection);
             List<Bruker> allebrukere = brukerDao.getAll();
 
             Bruker innloggetBruker = null;
             for (Bruker b : allebrukere) {
-                if (b.getBrukernavn().equals(søkeParams.getBrukernavn())) {
+                if (b.getBrukernavn().equals(søkeParams.getMottaker())) {
                     innloggetBruker = b;
                     break;
                 }
@@ -83,79 +84,70 @@ public class Sakdao implements Dao<Sak> {
 
             StringBuilder stringBuilder = new StringBuilder();
             List<Object> params = new ArrayList<>();
-
-            if (innloggetBruker == null) {
-                stringBuilder = new StringBuilder("SELECT * FROM saker WHERE 1=1");
-            }else{
-                Bruker.Rolle rolle;
-            try {
-                rolle = Bruker.Rolle.valueOf(innloggetBruker.getRolle());
-            } catch (IllegalArgumentException e) {
-                return getAll();
-            }
-
             stringBuilder.append("SELECT * FROM saker WHERE ");
 
+
+
+
             //bruker Sjekk, hvilken rolle har brukeren?
-            if (rolle == Bruker.Rolle.UTVIKLER) {
-                stringBuilder.append("mottaker = ?");
-                params.add(innloggetBruker.getBrukernavn());
-            } else if (rolle == Bruker.Rolle.TESTER) {
-                stringBuilder.append("(status_id = (SELECT status_id FROM status WHERE status_kode = 'FIXED') OR reporter = ?)");
-                params.add(innloggetBruker.getBrukernavn());
-            } else { // LEDER
-                stringBuilder.append("(mottaker IS NULL OR status_id IN (SELECT status_id FROM status WHERE status_kode IN ('TEST_FAILED', 'RESOLVED')))");
+            if (søkeParams.getMottaker() != null && !søkeParams.getMottaker().isEmpty()) {
+                stringBuilder.append("mottaker LIKE ? AND ");
+                params.add("%" + søkeParams.getMottaker() + "%");
+            }
+
+            if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
+                stringBuilder.append("reporter LIKE ? AND ");
+                params.add("%" + søkeParams.getReporter() + "%");
             }
 
             //prioritet filtrering
             List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
             if (prioriteter != null && !prioriteter.isEmpty()) {
-                stringBuilder.append(" AND prioritet IN (");
+                stringBuilder.append("prioritet IN (");
                 for (int i = 0; i < prioriteter.size(); i++) {
                     stringBuilder.append(i > 0 ? ", ?" : "?");
                     params.add(prioriteter.get(i).toString());
                 }
-                stringBuilder.append(")");
+                stringBuilder.append(") AND ");
             }
 
             //Kategori filtrering
             List<Integer> kategorier = søkeParams.getKategorier();
             if(kategorier != null && !kategorier.isEmpty()){
-                stringBuilder.append(" AND kategorier_id IN (");
+                stringBuilder.append("kategori_id IN (");
                 for (int i=0; i < kategorier.size(); i++){
                     stringBuilder.append(i> 0 ? ", ?" : "?");
                     params.add(kategorier.get(i));
                 }
-                stringBuilder.append(")");
+                stringBuilder.append(") AND ");
             }
 
             //Status filtrering
             List<Integer> statuser = søkeParams.getStatus();
             if(statuser != null && !statuser.isEmpty()){
-                stringBuilder.append(" AND status_id IN (");
+                stringBuilder.append("status_id IN (");
                 for (int i=0; i < statuser.size(); i++){
                     stringBuilder.append(i> 0 ? ", ?" : "?");
                     params.add(statuser.get(i));
                 }
-                stringBuilder.append(")");
+                stringBuilder.append(") AND ");
             }
 
-            //reporter
-            if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
-                stringBuilder.append(" AND reporter LIKE ?");
-                params.add("%" + søkeParams.getReporter() + "%");
+            if(søkeParams.getOpprettetStart() != null){
+                stringBuilder.append("opprettet >= ? AND opprettet <= ? AND ");
+                params.add(søkeParams.getOpprettetStart());
+                params.add(søkeParams.getOpprettetSlutt());
+            }
+            if(søkeParams.getOppdatertStart() != null){
+                stringBuilder.append("oppdatert >= ? AND oppdatert <= ? AND ");
+                params.add(søkeParams.getOppdatertStart());
+                params.add(søkeParams.getOppdatertSlutt());
             }
 
-
-            if(søkeParams.getOpprettet() != null){
-                stringBuilder.append(" AND opprettet >= ?");}
-                params.add(søkeParams.getOpprettet());
+            //Fjerner siste AND
+            if (stringBuilder.toString().endsWith(" AND ")) {
+                stringBuilder.setLength(stringBuilder.length() - 5);
             }
-            if(søkeParams.getOppdatert() != null){
-                stringBuilder.append(" AND oppdatert <= ?");
-                params.add(søkeParams.getOppdatert());
-            }
-
             return executeQuery(stringBuilder.toString(), params);
 
         } catch (Exception e) {

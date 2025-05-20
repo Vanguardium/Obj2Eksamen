@@ -51,6 +51,8 @@ public class BrukerDao implements Dao<Bruker> {
         return null;
     }
 
+
+
     @Override
     public List<Bruker> getAll() {
         List<Bruker> brukere = new ArrayList<>();

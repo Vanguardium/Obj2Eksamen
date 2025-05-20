@@ -11,6 +11,7 @@ import no.usn.objekt2eksamen.server.modell.SøkeParams;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class Main {
@@ -27,8 +28,17 @@ public class Main {
         Sak sak = sakDao.get(1);
         List<Sak> saker = sakDao.getAll();
 
-        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), "tes", "utv",
-                List.of(1, 2), List.of(1, 2), null, null);
+        SøkeParams søkeParams = new SøkeParams(
+                List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV),
+                "tes",
+                "utv",
+                List.of(1, 2),
+                List.of(1,2),
+                LocalDateTime.parse("2025-04-20T10:43:20"),
+                LocalDateTime.parse("2025-06-20T10:43:20"),
+                LocalDateTime.parse("2025-04-20T10:43:20"),
+                LocalDateTime.parse("2025-06-20T10:43:20")
+        );
         List<Sak> sakerMedSøkeParams = sakDao.getMedSøkeParams(søkeParams);
 
 
