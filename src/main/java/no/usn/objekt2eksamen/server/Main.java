@@ -7,6 +7,7 @@ import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
 import no.usn.objekt2eksamen.server.modell.Bruker;
 import no.usn.objekt2eksamen.server.modell.Sak;
 import no.usn.objekt2eksamen.server.modell.Status;
+import no.usn.objekt2eksamen.server.modell.SøkeParams;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -26,12 +27,17 @@ public class Main {
         Sak sak = sakDao.get(1);
         List<Sak> saker = sakDao.getAll();
 
+        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), bruker.getBrukernavn());
+        List<Sak> sakerMedSøkeParams = sakDao.getMedSøkeParams(søkeParams);
 
 
         System.out.println(bruker);
         System.out.println(sak);
         System.out.println(status);
         saker.forEach(System.out::println);
+        System.out.println("-----------------");
+        sakerMedSøkeParams.forEach(System.out::println);
+
 
         connection.close();
     }

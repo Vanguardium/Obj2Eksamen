@@ -1,8 +1,9 @@
 //TODO: Endre navn på alle dao klasser til Dao
-
+//Sondre
 package no.usn.objekt2eksamen.server.dao;
 
 import no.usn.objekt2eksamen.server.modell.Sak;
+import no.usn.objekt2eksamen.server.modell.SøkeParams;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -50,6 +51,38 @@ public class Sakdao implements Dao<Sak> {
     public List<Sak> getAll() {
         try{
             PreparedStatement statement = connection.prepareStatement("SELECT * FROM saker");
+            ResultSet rs = statement.executeQuery();
+            List<Sak> saker = new ArrayList<>();
+
+            while(rs.next()){
+                saker.add(mapSak(rs));
+            }
+            return saker;
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return List.of();
+    }
+
+    public List<Sak> getMedSøkeParams(SøkeParams søkeParams) {
+        try{
+            List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
+            if (prioriteter.isEmpty()) {
+                return getAll();
+            }
+
+            StringBuilder stringBuilder = new StringBuilder("SELECT * FROM saker WHERE prioritet IN (");
+            for (int i = 0; i < prioriteter.size(); i++) {
+                stringBuilder.append(i > 0 ? ", ?" : "?");
+            }
+            stringBuilder.append(")");
+
+            PreparedStatement statement = connection.prepareStatement(stringBuilder.toString());
+
+            for (int i = 0; i < prioriteter.size(); i++) {
+                statement.setString(i + 1, prioriteter.get(i).toString());
+            }
+
             ResultSet rs = statement.executeQuery();
             List<Sak> saker = new ArrayList<>();
 
