@@ -51,13 +51,13 @@ INSERT INTO kategori (kategori_navn) VALUES
     ('Funksjonsforespørsel');
 
 INSERT INTO status (status_navn, status_kode, status_beskrivelse) VALUES
-    ('Innsendt', 'INNSENDT', 'Opprettet og venter pa tildeling.'),
-    ('Tildelt', 'TILDELT', 'Tildelt til en utvikler.'),
-    ('Pågår', 'PÅGÅR', 'Utvikleren jobber med det.'),
-    ('Rettet', 'RETTET', 'Utvikleren fullførte oppgaven.'),
-    ('Løst', 'LØST', 'Testeren bekreftet rettelsen.'),
-    ('Test mislyktes', 'TEST_MISLYKTES', 'Testeren avviste rettelsen.'),
-    ('Lukket', 'LUKKET', 'Ledere lukket saken.');
+    ('Innsendt', 'SUBMITTED', 'Opprettet og venter pa tildeling.'),
+    ('Tildelt', 'ASSIGNED', 'Tildelt til en utvikler.'),
+    ('Pågår', 'IN_PROGRESS', 'Utvikleren jobber med det.'),
+    ('Rettet', 'FIXED', 'Utvikleren fullførte oppgaven.'),
+    ('Løst', 'RESOLVED', 'Testeren bekreftet rettelsen.'),
+    ('Test mislyktes', 'TEST_FAILED', 'Testeren avviste rettelsen.'),
+    ('Lukket', 'CLOSED', 'Ledere lukket saken.');
 
 -- Sett inn eksempelbrukere
 INSERT INTO bruker (brukernavn, rolle) VALUES
