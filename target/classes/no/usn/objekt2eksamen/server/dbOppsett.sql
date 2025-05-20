@@ -61,11 +61,9 @@ INSERT INTO status (status_navn, status_kode, status_beskrivelse) VALUES
 
 -- Sett inn eksempelbrukere
 INSERT INTO bruker (brukernavn, rolle) VALUES
-    ('tester1', 'TESTER'),
-    ('tester2', 'TESTER'),
-    ('utvikler1', 'UTVIKLER'),
-    ('utvikler2', 'UTVIKLER'),
-    ('leder1', 'LEDER');
+    ('tester', 'TESTER'),
+    ('utvikler', 'UTVIKLER'),
+    ('leder', 'LEDER');
 
 -- Sett inn eksempelsaker
 INSERT INTO saker (tittel, beskrivelse, prioritet, kategori_id, status_id, reporter, mottaker) VALUES

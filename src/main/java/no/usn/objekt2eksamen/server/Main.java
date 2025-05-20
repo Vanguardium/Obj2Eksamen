@@ -27,14 +27,14 @@ public class Main {
         Sak sak = sakDao.get(1);
         List<Sak> saker = sakDao.getAll();
 
-        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), "tes");
+        SøkeParams søkeParams = new SøkeParams(List.of(Sak.Prioritet.HØY, Sak.Prioritet.LAV), "rap");
         List<Sak> sakerMedSøkeParams = sakDao.getMedSøkeParams(søkeParams);
 
 
         System.out.println(bruker);
         System.out.println(sak);
         System.out.println(status);
-        saker.forEach(System.out::println);
+        //saker.forEach(System.out::println);
         System.out.println("-----------------");
         sakerMedSøkeParams.forEach(System.out::println);
 

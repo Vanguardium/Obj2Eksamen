@@ -2,6 +2,7 @@
 //Sondre
 package no.usn.objekt2eksamen.server.dao;
 
+import no.usn.objekt2eksamen.server.modell.Bruker;
 import no.usn.objekt2eksamen.server.modell.Sak;
 import no.usn.objekt2eksamen.server.modell.SøkeParams;
 
@@ -64,38 +65,62 @@ public class Sakdao implements Dao<Sak> {
         return List.of();
     }
 
+    /* Denne metoden lager en liste av saker basert på parameterne satt inn.
+    * Den virker ved å slå sammen sql-spørringene med StringBuilder og Stringbuilder.append*/
     public List<Sak> getMedSøkeParams(SøkeParams søkeParams) {
         try{
-            List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
-            if (prioriteter.isEmpty()) {
+            BrukerDao brukerDao = new BrukerDao(connection);
+            Bruker bruker = brukerDao.getByUsername(søkeParams.getReporter());
+            if (bruker == null) {
                 return getAll();
             }
 
-            StringBuilder stringBuilder = new StringBuilder("SELECT * FROM saker ");
-            if(!prioriteter.isEmpty()) {
-                stringBuilder.append("WHERE prioritet IN (");
+            Bruker.Rolle rolle;
+            try {
+                rolle = Bruker.Rolle.valueOf(bruker.getRolle());
+            } catch (IllegalArgumentException e) {
+                return getAll();
+            }
+
+            StringBuilder stringBuilder = new StringBuilder("SELECT * FROM saker WHERE ");
+            List<Object> params = new ArrayList<>();
+
+            if (rolle == Bruker.Rolle.UTVIKLER) {
+                stringBuilder.append("mottaker = ?");
+                params.add(søkeParams.getReporter());
+            } else if (rolle == Bruker.Rolle.TESTER) {
+                stringBuilder.append("(status_id = (SELECT status_id FROM status WHERE status_kode = 'FIXED') OR reporter = ?)");
+                params.add(søkeParams.getReporter());
+            } else { //LEDER
+                stringBuilder.append("(mottaker IS NULL OR status_id IN (SELECT status_id FROM status " +
+                        "WHERE status_kode IN ('TEST_FAILED', 'LØST')))");
+            }
+
+            List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
+
+            if(!prioriteter.isEmpty()){
+                stringBuilder.append(" AND prioritet IN (");
 
                 for (int i = 0; i < prioriteter.size(); i++) {
                     stringBuilder.append(i > 0 ? ", ?" : "?");
+                    params.add(prioriteter.get(i).toString());
                 }
                 stringBuilder.append(")");
-
-                if (søkeParams.getReporter() != null) {
-                    stringBuilder.append(" AND reporter LIKE ?");
-                }
-            }
-            PreparedStatement statement = connection.prepareStatement(stringBuilder.toString());
-
-            if (!prioriteter.isEmpty()) {
-                for (int i = 0; i < prioriteter.size(); i++) {
-                    statement.setString(i + 1, prioriteter.get(i).toString());
-                }
             }
 
             if(søkeParams.getReporter() != null) {
-                statement.setString(prioriteter.size() + 1, "%" + søkeParams.getReporter() + "%");
+                stringBuilder.append(" AND reporter LIKE ?");
+                params.add("%" + søkeParams.getReporter() + "%");
             }
+            PreparedStatement statement = connection.prepareStatement(stringBuilder.toString());
 
+            for (int i= 0; i<params.size(); i++){
+            if(params.get(i) instanceof Sak.Prioritet){
+            statement.setString(i + 1, params.get(i).toString());
+            } else {
+                statement.setString(i + 1, (String) params.get(i));
+            }
+        }
             ResultSet rs = statement.executeQuery();
             List<Sak> saker = new ArrayList<>();
 
@@ -103,7 +128,7 @@ public class Sakdao implements Dao<Sak> {
                 saker.add(mapSak(rs));
             }
             return saker;
-        }catch (Exception e){
+    }catch (Exception e){
             e.printStackTrace();
         }
         return List.of();
