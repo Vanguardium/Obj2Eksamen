@@ -109,7 +109,7 @@ try (Connection connection = getConnection();
         // Status data
         try (Connection connection = getConnection();
             PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO status(status_navn, status_kode, status_beskrivelse) VALUES (?, ?, ?) "
+                "INSERT IGNORE INTO status(status_navn, status_kode, status_beskrivelse) VALUES (?, ?, ?) "
             )) {
                 String [][] statuser = {
                 {"Innsendt", "SUBMITTED", "Opprettet og venter på tildeling."},
@@ -133,7 +133,7 @@ try (Connection connection = getConnection();
         }
         try (Connection connection = getConnection();
             PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO kategori(kategori_navn) VALUES (?) "
+                "INSERT IGNORE INTO kategori(kategori_navn) VALUES (?) "
             )) {
                 String [] kategorier = {
                 "UI-feil",
@@ -156,7 +156,7 @@ try (Connection connection = getConnection();
         // Bruker data
         try (Connection connection = getConnection();
             PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO bruker(brukernavn, rolle) VALUES (?, ?) "
+                "INSERT IGNORE INTO bruker(brukernavn, rolle) VALUES (?, ?) "
             )) {
                 String [][] brukere = {
                 {"test", "TESTER"},
