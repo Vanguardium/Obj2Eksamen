@@ -15,19 +15,20 @@ public class SakServer {
         try {
             // Initialiserer databasen
             DbUtil.initDatabase();
-            System.out.println("Database initialized successfully");
+            System.out.println("Database initialisert");
             
-            ServerSocket serverSocket = new ServerSocket(PORT);
-            System.out.println("Server startet på port:  " + PORT);
-            
-            while (true) {
+            try (ServerSocket serverSocket = new ServerSocket(PORT)) {
+                System.out.println("Server startet på port:  " + PORT);
+                
+                while (true) {
                 Socket socket = serverSocket.accept();
-                System.out.println("Client connected: " + socket.getInetAddress().getHostAddress());
+                System.out.println("Klient koblet til: " + socket.getInetAddress().getHostAddress());
                 
                 try {
                     Connection connection = DbUtil.getConnection();
                     
-                    // Create and start a new thread to handle this client
+                    // Lager en ny tråd for hver klient
+                    // og sender socketen og forbindelsen til klientbehandleren
                     Klientbehandler klientHandler = new Klientbehandler(socket, connection);
                     Thread thread = new Thread(klientHandler);
                     thread.start();
@@ -35,6 +36,7 @@ public class SakServer {
                     System.err.println("Database koblingsfeil: " + e.getMessage());
                     socket.close();
                 }
+            }
             }
         } catch (SQLException e) {
             System.err.println("Database init error: " + e.getMessage());

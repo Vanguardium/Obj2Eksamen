@@ -29,12 +29,10 @@ public class Klientbehandler implements Runnable {
         this.socket = socket;
         this.connection = connection;
         
-        // Initialize DAOs
+        // Initialiserer DAO-er og tjenester
         statusdao = new Statusdao(connection);
         kategoridao = new Kategoridao();
         BrukerDao brukerDao = new BrukerDao(connection);
-        
-        // Initialize services
         brukerTjeneste = new BrukerTjeneste(brukerDao);
         sakTjeneste = new SakTjeneste(connection);
     }
@@ -42,14 +40,13 @@ public class Klientbehandler implements Runnable {
     @Override
     public void run() {
         try {
-            // Create streams for communication
+            // Lager strømmer for kommunikasjon
             output = new ObjectOutputStream(socket.getOutputStream());
             output.flush();
             input = new ObjectInputStream(socket.getInputStream());
             
-            // Process client requests
             while (true) {
-                // Read message type from client
+                // Leser meldingstype fra klienten
                 int meldingsType = (int) input.readObject();
                 
                 switch (meldingsType) {
@@ -95,9 +92,8 @@ public class Klientbehandler implements Runnable {
                 }
             }
         } catch (EOFException e) {
-            System.out.println("Client disconnected: " + socket.getInetAddress());
+            System.out.println("Klient frakoblet: " + socket.getInetAddress());
         } catch (IOException | ClassNotFoundException e) {
-            System.err.println("Error handling client: " + e.getMessage());
         } finally {
             closeConnections();
         }
@@ -111,7 +107,6 @@ public class Klientbehandler implements Runnable {
         } catch (Exception e) {
             output.writeObject(null);
             output.flush();
-            System.err.println("Error handling user request: " + e.getMessage());
         }
     }
     
@@ -143,7 +138,7 @@ public class Klientbehandler implements Runnable {
         } catch (Exception e) {
             output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Error fetching issues: " + e.getMessage());
+            System.err.println("Feil ved henting av sak: " + e.getMessage());
         }
     }
     
@@ -163,7 +158,7 @@ public class Klientbehandler implements Runnable {
         } catch (Exception e) {
             output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Error creating issue: " + e.getMessage());
+            System.err.println("Feil ved oppretting av sak: " + e.getMessage());
         }
     }
     
@@ -186,7 +181,7 @@ public class Klientbehandler implements Runnable {
         } catch (Exception e) {
             output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Error updating issue status: " + e.getMessage());
+            System.err.println("Feil ved oppdatering av status: " + e.getMessage());
         }
     }
     
@@ -200,15 +195,13 @@ public class Klientbehandler implements Runnable {
             
             int sakId = input.readInt();
             String utvikler = (String) input.readObject();
-            
             boolean success = sakTjeneste.tildelSak(sakId, utvikler, aktivBruker);
-            
             output.writeInt(success ? Meldingstype.SUKSESS : Meldingstype.FEIL);
             output.flush();
         } catch (Exception e) {
             output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Error assigning issue: " + e.getMessage());
+            System.err.println("Feil ved tildeling: " + e.getMessage());
         }
     }
     
@@ -230,7 +223,7 @@ public class Klientbehandler implements Runnable {
         } catch (Exception e) {
             output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Error searching issues: " + e.getMessage());
+            System.err.println("Feil ved søking: " + e.getMessage());
         }
     }
     
@@ -242,7 +235,7 @@ public class Klientbehandler implements Runnable {
         } catch (Exception e) {
             output.writeObject(null);
             output.flush();
-            System.err.println("Error fetching statuses: " + e.getMessage());
+            System.err.println("Feil ved henting av statuser: " + e.getMessage());
         }
     }
     
@@ -254,7 +247,7 @@ public class Klientbehandler implements Runnable {
         } catch (Exception e) {
             output.writeObject(null);
             output.flush();
-            System.err.println("Error fetching categories: " + e.getMessage());
+            System.err.println("Feil ved henting av kategori: " + e.getMessage());
         }
     }
     
@@ -265,7 +258,7 @@ public class Klientbehandler implements Runnable {
             if (socket != null) socket.close();
             if (connection != null) connection.close();
         } catch (Exception e) {
-            System.err.println("Error closing connections: " + e.getMessage());
+            System.err.println("Feil stenge connection: " + e.getMessage());
         }
     }
 }
