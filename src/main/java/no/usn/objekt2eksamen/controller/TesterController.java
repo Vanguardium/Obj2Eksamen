@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import no.usn.objekt2eksamen.model.tester.TesterInnsendteSaker;
+import no.usn.objekt2eksamen.model.tester.TesterSok;
 
 import java.io.IOException;
 
@@ -55,8 +56,21 @@ public class TesterController {
     }
     
     @FXML
-    private void handleSearch() {
-        System.out.println("Search functionality not yet implemented");
+    private void handleSearch(ActionEvent event) {
+        try {
+            TesterSok testerSok = new TesterSok();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            
+            // Create a new scene with the same dimensions as the current scene
+            double currentWidth = stage.getScene().getWidth();
+            double currentHeight = stage.getScene().getHeight();
+            Scene scene = new Scene(testerSok.getView(), currentWidth, currentHeight);
+            
+            stage.setScene(scene);
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
     
     @FXML
