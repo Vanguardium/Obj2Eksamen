@@ -6,7 +6,7 @@ public class DbUtil {
     private static final String JDBC_URL = "jdbc:mysql://localhost:3306/sakshåndtering";
     private static final String JDBC_BASE_URL = "jdbc:mysql://localhost:3306";
     private static final String BRUKERNAVN = "root";
-    private static final String PASSORD = "40096886"; // Sett mysql passordet ditt her
+    private static final String PASSORD = "root"; // Sett mysql passordet ditt her
     
 
 // Kobler til databasen
@@ -43,51 +43,63 @@ try (Connection connection = getConnection();
                 "rolle ENUM('TESTER', 'UTVIKLER', 'LEDER') NOT NULL)" 
                 );
 
-            // Prioritet tabellen
-            statement.executeUpdate(
-                "CREATE TABLE IF NOT EXISTS prioritet (" +
-                "prioritet_id INT AUTO_INCREMENT PRIMARY KEY, " +
-                "prioritet_navn VARCHAR(20) NOT NULL, "  +
-                "prioritet_rekkefølge INT NOT NULL)"
-            );
-
             // Kategori
             statement.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS kategori (" +
                 "kategori_id INT AUTO_INCREMENT PRIMARY KEY, " +
-                "kategori_navn VARCHAR(40) NOT NULL)"
+                "kategori_navn VARCHAR(30) NOT NULL UNIQUE)"
                 );
             
             // Status
             statement.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS status (" +
                 "status_id INT AUTO_INCREMENT PRIMARY KEY, " +
-                "status_navn VARCHAR(20) NOT NULL," +
-                "status_kode VARCHAR(20) NOT NULL)"
+                "status_navn VARCHAR(20) NOT NULL UNIQUE," +
+                "status_kode VARCHAR(20) NOT NULL UNIQUE," +
+                "status_beskrivelse TEXT)"
             );
 
             // Saker
             statement.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS saker (" +
                 "saks_id INT AUTO_INCREMENT PRIMARY KEY, " +
-                "tittel VARCHAR(20) NOT NULL, " +
-                "beskrivelse TEXT NOT NULL, " +
-                "prioritet_id INT NOT NULL, " +
+                "tittel VARCHAR(100) NOT NULL, " +
+                "beskrivelse TEXT, " +
+                "prioritet TEXT NOT NULL, " +
                 "kategori_id INT NOT NULL, " +
                 "status_id INT NOT NULL, " +
-                "reporter VARCHAR(20) NOT NULL, " +
-                "mottaker VARCHAR(20), " +
+                "reporter VARCHAR(50) NOT NULL, " +
+                "mottaker VARCHAR(50), " +
                 "opprettet TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
                 "oppdatert TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
                 "utviklerkommentar TEXT, " +
-                "tester_tilbakemedling TEXT, " +
+                "tester_tilbakemelding TEXT, " +
                 "FOREIGN KEY (reporter) REFERENCES bruker(brukernavn), " +
                 "FOREIGN KEY (mottaker) REFERENCES bruker(brukernavn), " +
-                "FOREIGN KEY (prioritet_id) REFERENCES prioritet(prioritet_id), " +
                 "FOREIGN KEY (kategori_id) REFERENCES kategori(kategori_id), " +
                 "FOREIGN KEY (status_id) REFERENCES status(status_id))"
-
                 );
+                // Bruker try catch for ikke få error når vi lager indexer
+            try {
+                statement.executeUpdate("CREATE INDEX idx_saker_reporter ON saker(reporter)");
+            } catch (SQLException e) {
+            }
+            
+            try {
+                statement.executeUpdate("CREATE INDEX idx_saker_mottaker ON saker(mottaker)");
+            } catch (SQLException e) {
+            }
+            
+            try {
+                statement.executeUpdate("CREATE INDEX idx_saker_status ON saker(status_id)");
+            } catch (SQLException e) {
+            }
+            try {
+                statement.executeUpdate("CREATE INDEX idx_saker_kategori ON saker(kategori_id)");
+            } catch (SQLException e) {
+            }
+
+
             System.out.println("Tabeller opprettet eller finnes fra før");
 }
         // Legger inn data
@@ -97,20 +109,21 @@ try (Connection connection = getConnection();
         // Status data
         try (Connection connection = getConnection();
             PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO status(status_navn, status_kode) VALUES (?, ?) "
+                "INSERT IGNORE INTO status(status_navn, status_kode, status_beskrivelse) VALUES (?, ?, ?) "
             )) {
                 String [][] statuser = {
-                {"Innsendt", "SUBMITTED"},
-                {"Tildelt", "ASSIGNED"},
-                {"Pågår", "IN_PROGRESS"},
-                {"Rettet", "FIXED"},
-                {"Løst", "RESOLVED"},
-                {"Test mislyktes", "TEST_FAILED"},
-                {"Lukket", "CLOSED"}    
+                {"Innsendt", "SUBMITTED", "Opprettet og venter på tildeling."},
+                {"Tildelt", "ASSIGNED", "Tildelt til en utvikler."},
+                {"Pågår", "IN_PROGRESS", "Utvikleren jobber med det."},
+                {"Rettet", "FIXED", "Utvikleren fullførte oppgaven."},
+                {"Løst", "RESOLVED", "Testeren bekreftet rettelsen."},
+                {"Test mislyktes", "TEST_FAILED", "Testeren avviste rettelsen."},
+                {"Lukket", "CLOSED", "Ledere lukket saken."}    
                 };
                 for (String[] status : statuser) {
                     statement.setString(1, status[0]);
                     statement.setString(2, status[1]);
+                    statement.setString(3, status[2]);
                     statement.executeUpdate();
                 }
                 System.out.println("Status data lagt inn");
@@ -118,30 +131,9 @@ try (Connection connection = getConnection();
         catch (SQLException e) {
             System.out.println("Feil ved innsetting av statusdata " + e.getMessage());
         }
-        // Prioritet data
         try (Connection connection = getConnection();
             PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO prioritet(prioritet_navn, prioritet_rekkefølge) VALUES (?, ?) "
-            )) {
-                Object [][] prioriteter = {
-                {"Lav", 1},
-                {"Middels", 2},
-                {"Høy", 3},
-                };
-                for (Object[] prioritet : prioriteter) {
-                    statement.setString(1, (String) prioritet[0]);
-                    statement.setInt(2, (Integer) prioritet[1]);
-                    statement.executeUpdate();
-                }
-                System.out.println("Prioritet data lagt inn");
-            }
-        catch (SQLException e) {
-            System.out.println("Feil ved innsetting av prioritetdata " + e.getMessage());
-        }
-
-        try (Connection connection = getConnection();
-            PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO kategori(kategori_navn) VALUES (?) "
+                "INSERT IGNORE INTO kategori(kategori_navn) VALUES (?) "
             )) {
                 String [] kategorier = {
                 "UI-feil",
@@ -164,7 +156,7 @@ try (Connection connection = getConnection();
         // Bruker data
         try (Connection connection = getConnection();
             PreparedStatement statement = connection.prepareStatement(
-                "INSERT INTO bruker(brukernavn, rolle) VALUES (?, ?) "
+                "INSERT IGNORE INTO bruker(brukernavn, rolle) VALUES (?, ?) "
             )) {
                 String [][] brukere = {
                 {"test", "TESTER"},
