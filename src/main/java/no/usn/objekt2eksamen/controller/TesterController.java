@@ -7,7 +7,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.usn.objekt2eksamen.model.TesterInnsendteSaker;
+import no.usn.objekt2eksamen.model.tester.TesterInnsendteSaker;
 
 import java.io.IOException;
 
@@ -16,15 +16,18 @@ public class TesterController {
     @FXML
     private void handleBackButton(ActionEvent event) {
         try {
-            // Load the main application view
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/frontend/view/mainapplication-view.fxml"));
             Parent mainView = loader.load();
             
-            // Get the current stage
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
-            // Set the main view in the current stage
-            Scene scene = new Scene(mainView);
+            // Preserve the current window dimensions
+            double currentWidth = stage.getScene().getWidth();
+            double currentHeight = stage.getScene().getHeight();
+            
+            // Create new scene with the same dimensions as before
+            Scene scene = new Scene(mainView, currentWidth, currentHeight);
+            
             stage.setScene(scene);
             stage.show();
             
@@ -36,14 +39,14 @@ public class TesterController {
     @FXML
     private void handleViewCases(ActionEvent event) {
         try {
-            // Create the TesterInnsendteSaker model
             TesterInnsendteSaker testerInnsendteSaker = new TesterInnsendteSaker();
-            
-            // Get the current stage
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
-            // Set the innsendte saker view
-            Scene scene = new Scene(testerInnsendteSaker.getView());
+            // Create a new scene with the same dimensions as the current scene
+            double currentWidth = stage.getScene().getWidth();
+            double currentHeight = stage.getScene().getHeight();
+            Scene scene = new Scene(testerInnsendteSaker.getView(), currentWidth, currentHeight);
+            
             stage.setScene(scene);
             stage.show();
         } catch (Exception e) {
@@ -63,7 +66,6 @@ public class TesterController {
     
     @FXML
     private void handleUserSelection(ActionEvent event) {
-        // Call the existing back button handler
         handleBackButton(event);
     }
 }

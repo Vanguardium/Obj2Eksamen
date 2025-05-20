@@ -6,24 +6,14 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="no.usn.objekt2eksamen.controller.TesterInnsendteSakerController">
-   <center>
-      <TableView fx:id="sakTable" prefHeight="400.0" prefWidth="750.0" BorderPane.alignment="CENTER">
-        <columns>
-          <TableColumn fx:id="idColumn" prefWidth="50.0" text="ID" />
-          <TableColumn fx:id="tittelColumn" prefWidth="200.0" text="Tittel" />
-          <TableColumn fx:id="beskriveleseColumn" prefWidth="200.0" text="Beskrivelse" />
-          <TableColumn fx:id="statusColumn" prefWidth="100.0" text="Status" />
-          <TableColumn fx:id="prioritetColumn" prefWidth="100.0" text="Prioritet" />
-          <TableColumn fx:id="datoColumn" prefWidth="100.0" text="Dato" />
-        </columns>
-      </TableView>
-   </center>
+<BorderPane prefHeight="700.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="no.usn.objekt2eksamen.controller.TesterInnsendteSakerController">
+   <padding>
+      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+   </padding>
    <top>
-      <Label prefHeight="69.0" prefWidth="778.0" text="Mine innsendte saker" BorderPane.alignment="CENTER">
+      <Label prefHeight="60.0" prefWidth="960.0" text="Mine innsendte saker" BorderPane.alignment="CENTER">
          <font>
             <Font size="24.0" />
          </font>
@@ -32,7 +22,16 @@
          </graphic>
       </Label>
    </top>
-   <padding>
-      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-   </padding>
+   <center>
+      <TableView fx:id="sakTable" prefHeight="600.0" prefWidth="960.0" BorderPane.alignment="CENTER">
+        <columns>
+          <TableColumn fx:id="idColumn" prefWidth="60.0" text="ID" />
+          <TableColumn fx:id="tittelColumn" prefWidth="230.0" text="Tittel" />
+          <TableColumn fx:id="beskriveleseColumn" prefWidth="300.0" text="Beskrivelse" />
+          <TableColumn fx:id="statusColumn" prefWidth="120.0" text="Status" />
+          <TableColumn fx:id="prioritetColumn" prefWidth="120.0" text="Prioritet" />
+          <TableColumn fx:id="datoColumn" prefWidth="130.0" text="Dato" />
+        </columns>
+      </TableView>
+   </center>
 </BorderPane>

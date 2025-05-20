@@ -1,4 +1,4 @@
-package no.usn.objekt2eksamen.model;
+package no.usn.objekt2eksamen.model.tester;
 
 
 import javafx.application.Application;
@@ -9,13 +9,13 @@ import javafx.stage.*;
 
 
 
-public class UtviklerVisSak extends Application{
+public class TesterVisSak extends Application{
 @Override
 public void start(Stage vindu) throws Exception {
     Pane panel = new BorderPane();
 
     Scene scene = new Scene(panel, 800, 500);
-    vindu.setTitle("Sakshåndtering - Utvikler - vis sak");
+    vindu.setTitle("Sakshåndtering - Tester - Vis sak");
     vindu.setScene(scene);
     vindu.show();
 }

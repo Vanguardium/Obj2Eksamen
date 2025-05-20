@@ -7,27 +7,34 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="no.usn.objekt2eksamen.controller.TesterController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="no.usn.objekt2eksamen.controller.TesterController">
    <center>
-      <VBox alignment="CENTER_LEFT" prefHeight="299.0" prefWidth="800.0" style="-fx-padding: 40; -fx-spacing: 20;" BorderPane.alignment="CENTER">
+      <VBox alignment="CENTER_LEFT" prefHeight="600.0" prefWidth="1000.0" style="-fx-padding: 60; -fx-spacing: 30;" BorderPane.alignment="CENTER">
          <children>
-            <Button id="TestKnapp" mnemonicParsing="false" style="-fx-label-padding: 10;" text="Søk" onAction="#handleSearch">
+            <Button id="TestKnapp" mnemonicParsing="false" onAction="#handleSearch" prefHeight="40.0" prefWidth="200.0" style=" -fx-font-size: 14px;" text="Søk">
                <opaqueInsets>
                   <Insets />
                </opaqueInsets>
             </Button>
-            <Button id="TestKnapp" mnemonicParsing="false" style="-fx-label-padding: 10;" text="Registrer ny sak" onAction="#handleRegisterNewCase" />
-            <Button id="TestKnapp" mnemonicParsing="false" style="-fx-label-padding: 10;" text="Vis innsendte saker" onAction="#handleViewCases" />
+            <Button id="TestKnapp" mnemonicParsing="false" onAction="#handleRegisterNewCase" prefHeight="40.0" prefWidth="200.0" style=" -fx-font-size: 14px;" text="Registrer ny sak" />
+            <Button id="TestKnapp" mnemonicParsing="false" onAction="#handleViewCases" prefHeight="40.0" prefWidth="200.0" style="-fx-font-size: 14px;" text="Vis innsendte saker" />
          </children>
       </VBox>
    </center>
    <top>
-      <Label prefHeight="69.0" prefWidth="778.0" text="Tester Dashboard" BorderPane.alignment="CENTER">
+      <Label prefHeight="100.0" prefWidth="1000.0" text="Tester Dashboard" BorderPane.alignment="CENTER">
          <font>
-            <Font size="24.0" />
+            <Font size="28.0" />
          </font>
+         <padding>
+            <Insets left="20.0" top="20.0" />
+         </padding>
          <graphic>
-            <Button id="TilbakeKnapp" mnemonicParsing="false" onAction="#handleUserSelection" text="Tilbake" />
+            <Button id="TilbakeKnapp" mnemonicParsing="false" onAction="#handleUserSelection" prefHeight="30.0" prefWidth="80.0" text="Tilbake">
+               <font>
+                  <Font size="14.0" />
+               </font>
+            </Button>
          </graphic>
       </Label>
    </top>

@@ -1,4 +1,4 @@
-package no.usn.objekt2eksamen.model;
+package no.usn.objekt2eksamen.model.utvikler;
 
 
 import javafx.application.Application;

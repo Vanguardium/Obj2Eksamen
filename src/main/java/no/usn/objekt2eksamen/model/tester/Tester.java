@@ -1,9 +1,11 @@
-package no.usn.objekt2eksamen.model;
+package no.usn.objekt2eksamen.model.tester;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import no.usn.objekt2eksamen.model.SideBehandler;
+
 import java.io.IOException;
 
 public class Tester implements SideBehandler {

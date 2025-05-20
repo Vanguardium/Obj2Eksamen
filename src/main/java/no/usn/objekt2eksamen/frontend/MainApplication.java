@@ -12,7 +12,7 @@ public class MainApplication extends Application {
     @Override
     public void start(Stage vindu) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/frontend/view/mainapplication-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 800, 500);
+        Scene scene = new Scene(fxmlLoader.load(), 1000, 700);
         vindu.setTitle("Sakshåndtering");
         vindu.setScene(scene);
         vindu.show();

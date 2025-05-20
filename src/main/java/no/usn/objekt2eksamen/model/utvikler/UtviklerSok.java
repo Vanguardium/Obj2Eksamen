@@ -1,4 +1,5 @@
-package no.usn.objekt2eksamen.model;
+package no.usn.objekt2eksamen.model.utvikler;
+
 
 import javafx.application.Application;
 import javafx.scene.*;
@@ -8,13 +9,13 @@ import javafx.stage.*;
 
 
 
-public class LederSok extends Application{
+public class UtviklerSok extends Application{
 @Override
 public void start(Stage vindu) throws Exception {
     Pane panel = new BorderPane();
 
     Scene scene = new Scene(panel, 800, 500);
-    vindu.setTitle("Sakshåndtering - Leder - søk");
+    vindu.setTitle("Sakshåndtering - Utvikler - Søk");
     vindu.setScene(scene);
     vindu.show();
 }
