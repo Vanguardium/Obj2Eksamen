@@ -5,6 +5,7 @@ import no.usn.objekt2eksamen.server.modell.Kategori;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Kategoridao implements Dao<Kategori> {
@@ -44,6 +45,20 @@ public class Kategoridao implements Dao<Kategori> {
 
     @Override
     public List<Kategori> getAll() {
+        try{
+            PreparedStatement statement = connection.prepareStatement("SELECT * FROM kategori");
+            ResultSet rs = statement.executeQuery();
+            List<Kategori> kategori = new ArrayList<>();
+
+            while(rs.next()){
+                Kategori kat = new Kategori();
+                kat.setKategoriId(rs.getInt("kategori_id"));
+                kat.setKategoriNavn(rs.getString("kategori_navn"));
+                kategori.add(kat);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         return List.of();
     }
 
