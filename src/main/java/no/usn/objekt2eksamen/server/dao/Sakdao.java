@@ -35,7 +35,7 @@ public class Sakdao implements Dao<Sak> {
                 sak.setId(rs.getInt("saks_id"));
                 sak.setTittel(rs.getString("tittel"));
                 sak.setBeskrivelse(rs.getString("beskrivelse"));
-                sak.setPrioritetId(rs.getInt("prioritet_id"));
+                sak.setPrioritet(Sak.Prioritet.valueOf(rs.getString("prioritet")));
                 sak.setKategoriId(rs.getInt("kategori_id"));
                 sak.setStatusId(rs.getInt("status_id"));
                 sak.setReporter(rs.getString("reporter"));

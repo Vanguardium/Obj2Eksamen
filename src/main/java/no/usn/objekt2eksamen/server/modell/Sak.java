@@ -6,7 +6,6 @@ public class Sak {
     private int sakId;
     private String tittel;
     private String beskrivelse;
-    private int prioritetId;
     private int kategoriId;
     private int statusId;
     private String reporter;
@@ -24,19 +23,25 @@ public class Sak {
     public Sak() {
     }
 
-    public Sak(int sakId, String tittel, String beskrivelse, int prioritetId, int kategoriId, int statusId,
+    public enum Prioritet {
+        HØY,
+        MIDDELS,
+        LAV
+    }
+
+    public Sak(int sakId, String tittel, String beskrivelse, Prioritet prioritet, int kategoriId, int statusId,
             String reporter, String motaker, LocalDateTime opprettet, LocalDateTime oppdatert,
             String utviklerkommentar, String testerTilbakemelding) {
         setId(sakId);
         setTittel(tittel);
         setBeskrivelse(beskrivelse);
-        setPrioritetId(prioritetId);
+        setPrioritet(prioritet);
         setKategoriId(kategoriId);
         setStatusId(statusId);
         setReporter(reporter);
         setMotaker(motaker);
         setOpprettet(opprettet);
-        setOppdatert(opprettet);
+        setOppdatert(oppdatert);
         setUtviklerkommentar(utviklerkommentar);
         setTesterTilbakemelding(testerTilbakemelding);
     }
@@ -50,10 +55,6 @@ public class Sak {
     }
     public String getBeskrivelse() {
         return beskrivelse;
-    }
-
-    public int getPrioritetId() {
-        return prioritetId;
     }
     public int getKategoriId() {
         return kategoriId;
@@ -88,9 +89,6 @@ public class Sak {
     }
     public void setBeskrivelse(String beskrivelse) {
         this.beskrivelse = beskrivelse;
-    }
-    public void setPrioritetId(int prioritetId) {
-        this.prioritetId = prioritetId;
     }
     public void setKategoriId(int kategoriId) {
         this.kategoriId = kategoriId;
