@@ -56,8 +56,9 @@ public class Kategoridao implements Dao<Kategori> {
                 kat.setKategoriNavn(rs.getString("kategori_navn"));
                 kategori.add(kat);
             }
+            return kategori;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
         }
         return List.of();
     }
