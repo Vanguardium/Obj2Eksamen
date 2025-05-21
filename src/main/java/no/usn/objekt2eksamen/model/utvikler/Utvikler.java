@@ -155,16 +155,13 @@ public class Utvikler implements SideBehandler {
     private HBox createButtonPanel() {
         HBox buttonPanel = new HBox(10);
 
-        Button assignedCasesBtn = new Button("Mine tildelte saker");
-        assignedCasesBtn.setOnAction(e -> loadAssignedCases());
-
         Button refreshBtn = new Button("Oppdater");
         refreshBtn.setOnAction(e -> loadAssignedCases());
 
         Button backBtn = new Button("Tilbake");
         backBtn.setOnAction(e -> goBack());
 
-        buttonPanel.getChildren().addAll(assignedCasesBtn, refreshBtn, backBtn);
+        buttonPanel.getChildren().addAll(refreshBtn, backBtn);
         return buttonPanel;
     }
 
