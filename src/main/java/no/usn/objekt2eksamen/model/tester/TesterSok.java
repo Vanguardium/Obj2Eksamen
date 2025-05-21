@@ -22,18 +22,9 @@ public class TesterSok implements SideBehandler, KlientAware {
     private Parent view;
     private Klient klient;
 
-    public TesterSok() {
-        initializeServerConnection();
+    public TesterSok(Klient klient) {
+        this.klient = klient;
         initializeView();
-    }
-
-    // Get shared client instance from MainApplication
-    private void initializeServerConnection() {
-        klient = MainApplication.getKlient();
-        
-        if (klient == null) {
-            System.err.println("Failed to get Klient instance from MainApplication");
-        }
     }
 
     @Override

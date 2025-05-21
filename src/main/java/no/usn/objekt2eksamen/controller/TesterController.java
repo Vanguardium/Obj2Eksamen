@@ -7,12 +7,21 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import no.usn.objekt2eksamen.frontend.socket.Klient;
 import no.usn.objekt2eksamen.model.tester.TesterInnsendteSaker;
 import no.usn.objekt2eksamen.model.tester.TesterSok;
+import no.usn.objekt2eksamen.frontend.ApplicationContext;
 
 import java.io.IOException;
 
 public class TesterController {
+    Klient klient;
+
+    @FXML
+    public void initialize() {
+        // Initialize the controller
+        this.klient = ApplicationContext.getInstance().getService(Klient.class);
+    }
 
     @FXML
     private void handleBackButton(ActionEvent event) {
@@ -58,7 +67,7 @@ public class TesterController {
     @FXML
     private void handleSearch(ActionEvent event) {
         try {
-            TesterSok testerSok = new TesterSok();
+            TesterSok testerSok = new TesterSok(klient);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
             // Create a new scene with the same dimensions as the current scene

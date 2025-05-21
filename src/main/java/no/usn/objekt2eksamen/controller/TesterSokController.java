@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class TesterSokController implements Initializable, KlientAware {
+public class TesterSokController implements KlientAware {
     
     @FXML private TextField reporterField;
     @FXML private ComboBox<Object> statusComboBox;    // Changed to Object
@@ -47,15 +47,15 @@ public class TesterSokController implements Initializable, KlientAware {
     private ObservableList<Object> sakData;
     private Klient klient;
     
-    @Override
-    public void initialize(URL url, ResourceBundle rb) {
+    @FXML
+    public void initialize() {
         // Configure table columns
         configureTableColumns();
         
         // Initial empty message
         resultLabel.setText("Velg søkekriterier og trykk på 'Søk'");
     }
-    
+
     @Override
     public void setKlient(Klient klient) {
         this.klient = klient;
@@ -267,7 +267,7 @@ public class TesterSokController implements Initializable, KlientAware {
         LocalDate toDate = toDatePicker.getValue();
         
         // Search with all criteria
-        List<Object> results = model.searchSaker(reporter, selectedStatus, 
+        List<Object> results = model.searchSaker(reporter, selectedStatus,
                                               selectedKategori, prioritetStr, 
                                               fromDate, toDate);
         

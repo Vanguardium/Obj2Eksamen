@@ -1,6 +1,7 @@
 package no.usn.objekt2eksamen.model.tester;
 
 import javafx.application.Platform;
+import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
@@ -10,6 +11,7 @@ import no.usn.objekt2eksamen.controller.TesterInnsendteSakerController;
 import no.usn.objekt2eksamen.model.SideBehandler;
 import no.usn.objekt2eksamen.frontend.socket.Klient;
 import no.usn.objekt2eksamen.common.kommunikasjon.KommandoMelding;
+import no.usn.objekt2eksamen.frontend.ApplicationContext;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,21 +23,19 @@ public class TesterInnsendteSaker implements SideBehandler {
     private List<Sak> saker = new ArrayList<>();
     private Klient klient;
     private TesterInnsendteSakerController controller;
-    
+
+    @FXML
+    public void initialize() {
+        klient = ApplicationContext.getInstance().getService(Klient.class);
+    }
+
     public TesterInnsendteSaker() {
         // First initialize the view with loading indicator
         initializeView();
         // Then connect and load data in background
-        CompletableFuture.runAsync(this::initializeServerConnection)
-            .thenRun(this::loadSaker);
+        CompletableFuture.runAsync(this::loadSaker);
     }
-    
-    private void initializeServerConnection() {
-        klient = new Klient();
-        if (!klient.kobleOpp()) {
-            handleConnectionError("Could not connect to server");
-        }
-    }
+
     
     private void handleConnectionError(String message) {
         System.err.println(message);

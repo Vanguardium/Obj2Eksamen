@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import no.usn.objekt2eksamen.controller.MainController;
+import no.usn.objekt2eksamen.controller.TesterController;
 import no.usn.objekt2eksamen.frontend.socket.Klient;
 
 import java.io.IOException;
@@ -15,31 +16,19 @@ public class MainApplication extends Application {
 
     @Override
     public void start(Stage vindu) throws IOException {
-
         try {
-
             klient = new Klient();
             boolean connected = klient.kobleOpp();
             if (!connected) {
                 throw new IOException("Failed to connect to server");
             }
 
-            FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(
-                "/no/usn/objekt2eksamen/frontend/view/mainapplication-view.fxml"));
+            ApplicationContext.getInstance().registerService(Klient.class, klient);
 
-            fxmlLoader.setControllerFactory(param -> {
-                if (param == MainController.class) {
-                    return new MainController(klient);
-                } else {
-                    try {
-                        return param.getDeclaredConstructor().newInstance();
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            });
+            FXMLLoader mainViewLoader = new FXMLLoader(getClass().getResource(
+                    "/no/usn/objekt2eksamen/frontend/view/mainapplication-view.fxml"));
 
-            Scene scene = new Scene(fxmlLoader.load(), 1000, 700);
+            Scene scene = new Scene(mainViewLoader.load(), 1000, 700);
             vindu.setTitle("Sakshåndtering");
             vindu.setScene(scene);
             vindu.show();

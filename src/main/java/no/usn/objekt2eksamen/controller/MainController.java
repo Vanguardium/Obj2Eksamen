@@ -1,27 +1,23 @@
 package no.usn.objekt2eksamen.controller;
 
-import com.sun.tools.javac.Main;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
-import javafx.scene.Parent;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.HBox;
-import no.usn.objekt2eksamen.frontend.MainApplication;
+import javafx.scene.layout.StackPane;
+import no.usn.objekt2eksamen.frontend.ApplicationContext;
 import no.usn.objekt2eksamen.frontend.socket.Klient;
 import no.usn.objekt2eksamen.model.leder.Leder;
 import no.usn.objekt2eksamen.model.tester.Tester;
 import no.usn.objekt2eksamen.model.utvikler.Utvikler;
 
-import java.io.*;
-import java.net.URL;
-import java.util.ResourceBundle;
+import java.io.IOException;
 
-public class MainController implements Initializable {
+public class MainController {
     @FXML
     private StackPane contentArea;
     
@@ -29,13 +25,10 @@ public class MainController implements Initializable {
     private HBox navigationButtonsBox;
     
     private Klient klient; // Using Klient instance
-
-    public MainController(Klient klient) {
-        this.klient = klient;
-    }
     
-    @Override
-    public void initialize(URL url, ResourceBundle rb) {
+    @FXML
+    public void initialize() {
+        this.klient = ApplicationContext.getInstance().getService(Klient.class);
         if (klient.erÅpen()) {
             setupNavigationButtons();
         } else {
