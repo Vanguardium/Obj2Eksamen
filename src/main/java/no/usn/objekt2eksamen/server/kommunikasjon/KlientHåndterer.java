@@ -9,6 +9,7 @@ import no.usn.objekt2eksamen.server.dao.Statusdao;
 import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
 import no.usn.objekt2eksamen.server.modell.Bruker;
 import no.usn.objekt2eksamen.server.modell.Sak;
+import no.usn.objekt2eksamen.server.modell.SøkeParams;
 
 import java.io.*;
 import java.net.Socket;
@@ -71,31 +72,124 @@ class KlientHåndterer implements Runnable {
 
     private void behandleKommando(KommandoMelding melding) throws IOException {
         switch (melding.getKommando()) {
-//            case OPPRETT_BRUKER:
-//                Bruker nyBruker = melding.getPayloadAs(Bruker.class);
-//                if (nyBruker != null) {
-//                    Bruker opprettetBruker = opprettBruker(nyBruker);
-//                    sendSvar(KommandoMelding.Kommando.SUKSESS, opprettetBruker);
-//                } else {
-//                    sendFeil("Ugyldig brukerdata");
-//                }
-//                break;
-
             case HENT_BRUKERE: {
                 List<Bruker> alleBrukere = brukerDao.getAll();
                 sendSvar(KommandoMelding.Kommando.SUKSESS, (Serializable) alleBrukere);
                 break;
             }
+            
+            case HENT_BRUKER: {
+                String brukernavn = melding.getPayloadAs(String.class);
+                Bruker bruker = brukerDao.getByUsername(brukernavn);
+                if (bruker != null) {
+                    sendSvar(KommandoMelding.Kommando.SUKSESS, bruker);
+                } else {
+                    sendFeil("Fant ikke bruker med brukernavn: " + brukernavn);
+                }
+                break;
+            }
 
-            case OPPRETT_SAK:{
+            case OPPRETT_SAK: {
                 Sak sak = melding.getPayloadAs(Sak.class);
                 int sakId = sakDao.add(sak);
                 sendSvar(KommandoMelding.Kommando.SUKSESS, sakDao.get(sakId));
                 break;
             }
-
-
-
+            
+            case HENT_SAK: {
+                Integer sakId = melding.getPayloadAs(Integer.class);
+                Sak sak = sakDao.get(sakId);
+                if (sak != null) {
+                    sendSvar(KommandoMelding.Kommando.SUKSESS, sak);
+                } else {
+                    sendFeil("Fant ikke sak med ID: " + sakId);
+                }
+                break;
+            }
+            
+            case HENT_ALLE_SAKER: {
+                List<Sak> alleSaker = sakDao.getAll();
+                sendSvar(KommandoMelding.Kommando.SUKSESS, (Serializable) alleSaker);
+                break;
+            }
+            
+            case SØK_SAKER: {
+                SøkeParams søkeParams = melding.getPayloadAs(SøkeParams.class);
+                List<Sak> søkeResultater = sakDao.getMedSøkeParams(søkeParams);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, (Serializable) søkeResultater);
+                break;
+            }
+            
+            case OPPDATER_SAK: {
+                Sak sak = melding.getPayloadAs(Sak.class);
+                sakDao.update(sak);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, true);
+                break;
+            }
+            
+            case OPPDATER_UTVIKLER_KOMMENTAR: {
+                Object[] params = (Object[]) melding.getPayload();
+                int sakId = (Integer) params[0];
+                String utviklerkommentar = (String) params[1];
+                sakDao.updateUtviklerkommentar(sakId, utviklerkommentar);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, true);
+                break;
+            }
+            
+            case OPPDATER_TESTER_TILBAKEMELDING: {
+                Object[] params = (Object[]) melding.getPayload();
+                int sakId = (Integer) params[0];
+                String testerTilbakemelding = (String) params[1];
+                sakDao.updateTesterTilbakemelding(sakId, testerTilbakemelding);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, true);
+                break;
+            }
+            
+            case OPPDATER_STATUS: {
+                Object[] params = (Object[]) melding.getPayload();
+                int sakId = (Integer) params[0];
+                int statusId = (Integer) params[1];
+                sakDao.updateStatusId(sakId, statusId);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, true);
+                break;
+            }
+            
+            case OPPDATER_MOTTAKER: {
+                Object[] params = (Object[]) melding.getPayload();
+                int sakId = (Integer) params[0];
+                String mottaker = (String) params[1];
+                sakDao.updateMottaker(sakId, mottaker);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, true);
+                break;
+            }
+            
+            case OPPDATER_REPORTER: {
+                Object[] params = (Object[]) melding.getPayload();
+                int sakId = (Integer) params[0];
+                String reporter = (String) params[1];
+                sakDao.updateRepporter(sakId, reporter);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, true);
+                break;
+            }
+            
+            case TILDEL_SAK_TIL_UTVIKLER: {
+                Object[] params = (Object[]) melding.getPayload();
+                int sakId = (Integer) params[0];
+                String utvikler = (String) params[1];
+                sakDao.tildelSakTilUtvikler(sakId, utvikler);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, true);
+                break;
+            }
+            
+            case HENT_ALLE_KATEGORIER: {
+                sendSvar(KommandoMelding.Kommando.SUKSESS, (Serializable) kategoriDao.getAll());
+                break;
+            }
+            
+            case HENT_ALLE_STATUSER: {
+                sendSvar(KommandoMelding.Kommando.SUKSESS, (Serializable) statusDao.getAll());
+                break;
+            }
 
             default:
                 sendFeil("Ikke støttet operasjon: " + melding.getKommando());
@@ -125,3 +219,4 @@ class KlientHåndterer implements Runnable {
         }
     }
 }
+

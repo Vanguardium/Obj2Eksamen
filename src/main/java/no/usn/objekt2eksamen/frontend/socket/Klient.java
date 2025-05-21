@@ -2,7 +2,10 @@ package no.usn.objekt2eksamen.frontend.socket;
 
 import no.usn.objekt2eksamen.server.kommunikasjon.KommandoMelding;
 import no.usn.objekt2eksamen.server.modell.Bruker;
+import no.usn.objekt2eksamen.server.modell.Kategori;
 import no.usn.objekt2eksamen.server.modell.Sak;
+import no.usn.objekt2eksamen.server.modell.Status;
+import no.usn.objekt2eksamen.server.modell.SøkeParams;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -77,6 +80,18 @@ public class Klient {
         return null;
     }
 
+    public Bruker hentSpesifikkBruker(String brukernavn) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.HENT_BRUKER, brukernavn);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return svar.getPayloadAs(Bruker.class);
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved henting av bruker: " + feil);
+        }
+        return null;
+    }
+
     public Sak opprettSak(Sak sak) {
         KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPRETT_SAK, sak);
 
@@ -85,6 +100,156 @@ public class Klient {
         } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
             String feil = (String) svar.getPayload();
             System.err.println("Feil ved opprettelse av sak: " + feil);
+        }
+        return null;
+    }
+    
+    public Sak hentSak(int sakId) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.HENT_SAK, sakId);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return svar.getPayloadAs(Sak.class);
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved henting av sak: " + feil);
+        }
+        return null;
+    }
+
+    public List<Sak> hentAlleSaker() {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.HENT_ALLE_SAKER, null);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return (List<Sak>) svar.getPayload();
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved henting av alle saker: " + feil);
+        }
+        return null;
+    }
+
+    public List<Sak> søkSaker(SøkeParams søkeParams) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.SØK_SAKER, søkeParams);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return (List<Sak>) svar.getPayload();
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved søk etter saker: " + feil);
+        }
+        return null;
+    }
+
+    public boolean oppdaterSak(Sak sak) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPDATER_SAK, sak);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return (Boolean) svar.getPayload();
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved oppdatering av sak: " + feil);
+        }
+        return false;
+    }
+
+    public boolean oppdaterUtviklerkommentar(int sakId, String utviklerkommentar) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPDATER_UTVIKLER_KOMMENTAR, 
+                new Object[]{sakId, utviklerkommentar});
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return true;
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved oppdatering av utviklerkommentar: " + feil);
+        }
+        return false;
+    }
+
+    public boolean oppdaterTesterTilbakemelding(int sakId, String testerTilbakemelding) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPDATER_TESTER_TILBAKEMELDING, 
+                new Object[]{sakId, testerTilbakemelding});
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return true;
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved oppdatering av tester tilbakemelding: " + feil);
+        }
+        return false;
+    }
+
+    public boolean oppdaterStatus(int sakId, int statusId) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPDATER_STATUS, 
+                new Object[]{sakId, statusId});
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return true;
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved oppdatering av status: " + feil);
+        }
+        return false;
+    }
+
+    public boolean oppdaterMottaker(int sakId, String mottaker) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPDATER_MOTTAKER, 
+                new Object[]{sakId, mottaker});
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return true;
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved oppdatering av mottaker: " + feil);
+        }
+        return false;
+    }
+
+    public boolean oppdaterReporter(int sakId, String reporter) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPDATER_REPORTER, 
+                new Object[]{sakId, reporter});
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return true;
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved oppdatering av reporter: " + feil);
+        }
+        return false;
+    }
+
+    public boolean tildelSakTilUtvikler(int sakId, String utvikler) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.TILDEL_SAK_TIL_UTVIKLER, 
+                new Object[]{sakId, utvikler});
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return true;
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved tildeling av sak til utvikler: " + feil);
+        }
+        return false;
+    }
+    
+    public List<Kategori> hentAlleKategorier() {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.HENT_ALLE_KATEGORIER, null);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return (List<Kategori>) svar.getPayload();
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved henting av kategorier: " + feil);
+        }
+        return null;
+    }
+    
+    public List<Status> hentAlleStatuser() {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.HENT_ALLE_STATUSER, null);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return (List<Status>) svar.getPayload();
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved henting av statuser: " + feil);
         }
         return null;
     }
