@@ -93,7 +93,7 @@ public class TesterSok implements SideBehandler, KlientAware {
     public List<String> getPrioriteter() {
         List<String> prioriteter = new ArrayList<>();
         prioriteter.add("HØY");
-        prioriteter.add("MEDIUM");
+        prioriteter.add("MIDDELS");
         prioriteter.add("LAV");
         return prioriteter;
     }
