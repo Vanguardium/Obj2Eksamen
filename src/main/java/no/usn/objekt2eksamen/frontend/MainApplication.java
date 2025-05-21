@@ -22,7 +22,7 @@ public class MainApplication extends Application {
     public void start(Stage vindu) throws IOException {
         try {
             // Connect to server
-            connectToServer();
+           // connectToServer();
             
             // Load UI
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource(

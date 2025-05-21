@@ -335,6 +335,6 @@ public class TesterSokController implements Initializable, KlientAware {
 /**
  * Interface for controllers that need Klient access
  */
-interface KlientAware {
-    void setKlient(Klient klient);
-}
+//interface KlientAware {
+//    void setKlient(Klient klient);
+//}
