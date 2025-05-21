@@ -2,13 +2,21 @@ package no.usn.objekt2eksamen.server.kommunikasjon;
 
 
 
+import no.usn.objekt2eksamen.server.dao.BrukerDao;
+import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
+import no.usn.objekt2eksamen.server.modell.Bruker;
+
 import java.io.*;
 import java.net.Socket;
+import java.sql.SQLException;
+import java.util.List;
 
 class KlientHåndterer implements Runnable {
     private Socket klientSocket;
     private ObjectOutputStream ut;
     private ObjectInputStream inn;
+
+    private BrukerDao brukerDao;
 
     public KlientHåndterer(Socket socket) {
         this.klientSocket = socket;
@@ -18,6 +26,11 @@ class KlientHåndterer implements Runnable {
             this.inn = new ObjectInputStream(klientSocket.getInputStream());
         } catch (IOException e) {
             System.err.println("Feil ved opprettelse av strømmer: " + e.getMessage());
+        }
+        try {
+            this.brukerDao = new BrukerDao(DbUtil.getConnection());
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -57,18 +70,8 @@ class KlientHåndterer implements Runnable {
 //                break;
 
             case HENT_BRUKERE:
-                Integer brukerId = melding.getPayloadAs(Integer.class);
-                if (brukerId != null) {
-//                    Bruker bruker = hentBruker(brukerId);
-//                    if (bruker != null) {
-//                        sendSvar(KommandoMelding.Kommando.SUKSESS, bruker);
-//                    } else {
-//                        sendFeil("Bruker ikke funnet: " + brukerId);
-//                    }
-                    System.out.println("Hentet bruker med ID: " + brukerId);
-                } else {
-                    sendFeil("Ugyldig bruker-ID");
-                }
+                List<Bruker> alleBrukere = brukerDao.getAll();
+                sendSvar(KommandoMelding.Kommando.SUKSESS, (Serializable) alleBrukere);
                 break;
 
             default:
