@@ -4,10 +4,14 @@ module com.example.objekt2eksamentest {
     requires java.sql;
     //requires rt;
 
-    // opens com.example.objekt2eksamentest to javafx.fxml;
-    opens no.usn.objekt2eksamen.frontend.controller to javafx.fxml;
-    opens no.usn.objekt2eksamen.frontend.model to javafx.graphics, javafx.fxml;
+    opens no.usn.objekt2eksamen.controller to javafx.fxml;
+    opens no.usn.objekt2eksamen.model to javafx.graphics, javafx.fxml;
+    opens no.usn.objekt2eksamen.frontend to javafx.graphics, javafx.fxml;
     
-    exports no.usn.objekt2eksamen.frontend.controller;
-    exports no.usn.objekt2eksamen.frontend.model;
+    // Add this line to allow JavaFX to access your model classes via reflection
+    opens no.usn.objekt2eksamen.server.modell to javafx.base, javafx.controls;
+    
+    exports no.usn.objekt2eksamen.controller;
+    exports no.usn.objekt2eksamen.model;
+    exports no.usn.objekt2eksamen.frontend;
 }

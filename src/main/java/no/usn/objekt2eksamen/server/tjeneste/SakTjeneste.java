@@ -1,6 +1,9 @@
 package no.usn.objekt2eksamen.server.tjeneste;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +23,10 @@ public class SakTjeneste {
     private BrukerDao brukerDao;
     private Statusdao statusDao;
     private Kategoridao kategoridao;
+    private Connection connection;
 
     public SakTjeneste (Connection connection) {
+        this.connection = connection;
         this.statusDao = new Statusdao(connection);
         this.kategoridao = new Kategoridao(connection);
         this.brukerDao = new BrukerDao(connection);
@@ -162,12 +167,35 @@ public class SakTjeneste {
     public List<Sak> søkSaker(SøkeParams søkeParams) {
         return sakdao.getMedSøkeParams(søkeParams);
     }
+    
     public List<Kategori> getKategorier() {
         return kategoridao.getAll();
     }
+    
     public List<Status> getStatuser() {
         return statusDao.getAll();
     }
-
     
+    public List<String> getAllPrioriteter() {
+        List<String> prioriteter = new ArrayList<>();
+        
+        try (PreparedStatement stmt = connection.prepareStatement(
+                "SELECT DISTINCT prioritet FROM saker ORDER BY prioritet")) {
+            ResultSet rs = stmt.executeQuery();
+            
+            while (rs.next()) {
+                prioriteter.add(rs.getString("prioritet"));
+            }
+        } catch (SQLException e) {
+            System.err.println("Error retrieving priorities: " + e.getMessage());
+        }
+        
+        return prioriteter;
+    }
+
+    // Use the existing search method instead of duplicating functionality
+    public List<Sak> searchSaker(SøkeParams params) {
+        // Simply delegate to the existing method
+        return søkSaker(params);
+    }
 }

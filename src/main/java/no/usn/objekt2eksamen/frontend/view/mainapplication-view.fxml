@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="no.usn.objekt2eksamen.controller.MainController">
+   <center>
+      <StackPane fx:id="contentArea" BorderPane.alignment="CENTER">
+         <children>
+            <ComboBox fx:id="userComboBox" onAction="#handleUserSelection" prefHeight="49.0" prefWidth="172.0" promptText="Velg bruker" />
+         </children>
+      </StackPane>
+   </center>
+</BorderPane>

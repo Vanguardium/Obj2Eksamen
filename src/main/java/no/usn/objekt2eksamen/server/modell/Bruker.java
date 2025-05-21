@@ -1,6 +1,11 @@
 package no.usn.objekt2eksamen.server.modell;
 
-public class Bruker {
+import java.io.Serializable;
+
+public class Bruker implements Serializable {
+    // Add a serialVersionUID for better version control
+    private static final long serialVersionUID = 1L;
+    
     /*instangsvariabler for brukere
     I databasen har vi en tabell med brukere som har følgende kolonner:
     brukernavn og roller siden passord og autentisering ikke er relevant
@@ -12,7 +17,8 @@ public class Bruker {
     public enum Rolle {
         TESTER, UTVIKLER, LEDER
     }
-    public Bruker(){
+    
+    public Bruker() {
     }
 
     public Bruker(String brukernavn, String rolle) {
@@ -27,6 +33,7 @@ public class Bruker {
     public String getRolle() {
         return rolle;
     }
+    
     // Disse settermetodene er antageligvis ikke nødvendige i denne omgang, 
     //siden roller allerede er satt i databasen
     public void setRolle(String rolle) {
@@ -36,13 +43,13 @@ public class Bruker {
             throw new IllegalArgumentException("Ugyldig rolle: " + rolle);
         }
     }
+    
     public void setBrukernavn(String brukernavn) {
         this.brukernavn = brukernavn;
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return brukernavn;
     }
-
 }

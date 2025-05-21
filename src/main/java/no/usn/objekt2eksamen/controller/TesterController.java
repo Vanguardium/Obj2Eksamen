@@ -1,0 +1,85 @@
+package no.usn.objekt2eksamen.controller;
+
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import no.usn.objekt2eksamen.model.tester.TesterInnsendteSaker;
+import no.usn.objekt2eksamen.model.tester.TesterSok;
+
+import java.io.IOException;
+
+public class TesterController {
+
+    @FXML
+    private void handleBackButton(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/frontend/view/mainapplication-view.fxml"));
+            Parent mainView = loader.load();
+            
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            
+            // Preserve the current window dimensions
+            double currentWidth = stage.getScene().getWidth();
+            double currentHeight = stage.getScene().getHeight();
+            
+            // Create new scene with the same dimensions as before
+            Scene scene = new Scene(mainView, currentWidth, currentHeight);
+            
+            stage.setScene(scene);
+            stage.show();
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void handleViewCases(ActionEvent event) {
+        try {
+            TesterInnsendteSaker testerInnsendteSaker = new TesterInnsendteSaker();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            
+            // Create a new scene with the same dimensions as the current scene
+            double currentWidth = stage.getScene().getWidth();
+            double currentHeight = stage.getScene().getHeight();
+            Scene scene = new Scene(testerInnsendteSaker.getView(), currentWidth, currentHeight);
+            
+            stage.setScene(scene);
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void handleSearch(ActionEvent event) {
+        try {
+            TesterSok testerSok = new TesterSok();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            
+            // Create a new scene with the same dimensions as the current scene
+            double currentWidth = stage.getScene().getWidth();
+            double currentHeight = stage.getScene().getHeight();
+            Scene scene = new Scene(testerSok.getView(), currentWidth, currentHeight);
+            
+            stage.setScene(scene);
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void handleRegisterNewCase() {
+        System.out.println("Register new case functionality not yet implemented");
+    }
+    
+    @FXML
+    private void handleUserSelection(ActionEvent event) {
+        handleBackButton(event);
+    }
+}

@@ -10,6 +10,7 @@ import no.usn.objekt2eksamen.server.tjeneste.SakTjeneste;
 import java.io.*;
 import java.net.Socket;
 import java.sql.Connection;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Klientbehandler implements Runnable {
@@ -37,76 +38,105 @@ public class Klientbehandler implements Runnable {
         sakTjeneste = new SakTjeneste(connection);
     }
     
+    private void handleHentBrukere() {
+        try {
+            // Get all users from the database
+            List<Bruker> brukere = brukerTjeneste.getAllBrukere();
+            
+            // Protect against null
+            if (brukere == null) {
+                brukere = new ArrayList<>();
+            }
+            
+            // Send the response
+            output.writeObject(brukere);
+            output.flush();
+        } catch (Exception e) {
+            try {
+                // Send an empty list instead of null to avoid serialization issues
+                output.writeObject(new ArrayList<>());
+                output.flush();
+            } catch (IOException ioe) {
+                // Silent catch
+            }
+        }
+    }
+    
     @Override
     public void run() {
         try {
-            // Lager strømmer for kommunikasjon
             output = new ObjectOutputStream(socket.getOutputStream());
             output.flush();
             input = new ObjectInputStream(socket.getInputStream());
             
             while (true) {
-                // Leser meldingstype fra klienten
-                int meldingsType = (int) input.readObject();
-                
-                switch (meldingsType) {
-                    case Meldingstype.HENT_BRUKERE:
-                        handleHentBrukere();
-                        break;
-                        
-                    case Meldingstype.VELG_BRUKER:
-                        handleVelgBruker();
-                        break;
-                        
-                    case Meldingstype.HENT_SAKER:
-                        handleHentSaker();
-                        break;
-                        
-                    case Meldingstype.OPPRETT_SAK:
-                        handleOpprettSak();
-                        break;
-                        
-                    case Meldingstype.OPPDATER_SAK_STATUS:
-                        handleOppdaterSakStatus();
-                        break;
-                        
-                    case Meldingstype.TILDEL_SAK:
-                        handleTildelSak();
-                        break;
-                        
-                    case Meldingstype.SØK_SAKER:
-                        handleSokSaker();
-                        break;
-                        
-                    case Meldingstype.HENT_STATUSER:
-                        handleHentStatuser();
-                        break;
-                        
-                    case Meldingstype.HENT_KATEGORIER:
-                        handleHentKategorier();
-                        break;
-                        
-                    default:
+                try {
+                    int meldingsType = input.readInt();
+                    
+                    switch (meldingsType) {
+                        case Meldingstype.HENT_BRUKERE:
+                            handleHentBrukere();
+                            break;
+                            
+                        case Meldingstype.VELG_BRUKER:
+                            handleVelgBruker();
+                            break;
+                            
+                        case Meldingstype.HENT_SAKER:
+                            handleHentSaker();
+                            break;
+                            
+                        case Meldingstype.OPPRETT_SAK:
+                            handleOpprettSak();
+                            break;
+                            
+                        case Meldingstype.OPPDATER_SAK_STATUS:
+                            handleOppdaterSakStatus();
+                            break;
+                            
+                        case Meldingstype.TILDEL_SAK:
+                            handleTildelSak();
+                            break;
+                            
+                        case Meldingstype.SØK_SAKER:
+                            handleSokSaker();
+                            break;
+                            
+                        // Handlers for new message types
+                        case Meldingstype.HENT_STATUSER:
+                            handleHentStatuser();
+                            break;
+                            
+                        case Meldingstype.HENT_KATEGORIER:
+                            handleHentKategorier();
+                            break;
+                            
+                        case Meldingstype.HENT_PRIORITETER:
+                            handleHentPrioriteter();
+                            break;
+                            
+                        default:
+                            output.writeInt(Meldingstype.FEIL);
+                            output.flush();
+                    }
+                } catch (EOFException e) {
+                    System.out.println("Server: Client disconnected: " + socket.getInetAddress());
+                    break; // Break the loop if client disconnects
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    try {
                         output.writeInt(Meldingstype.FEIL);
                         output.flush();
+                    } catch (IOException ioe) {
+                        // If we can't send error back, connection is likely broken
+                        break;
+                    }
                 }
             }
-        } catch (EOFException e) {
-            System.out.println("Klient frakoblet: " + socket.getInetAddress());
-        } catch (IOException | ClassNotFoundException e) {
+        } catch (IOException e) {
+            e.printStackTrace();
         } finally {
             closeConnections();
-        }
-    }
-    
-    private void handleHentBrukere() throws IOException {
-        try {
-            List<Bruker> brukere = brukerTjeneste.getAllBrukere();
-            output.writeObject(brukere);
-            output.flush();
-        } catch (Exception e) {
-            output.writeObject(null);
-            output.flush();
         }
     }
     
@@ -125,20 +155,29 @@ public class Klientbehandler implements Runnable {
     
     private void handleHentSaker() throws IOException {
         try {
+            // Check if a user is selected
             if (aktivBruker == null) {
                 output.writeInt(Meldingstype.FEIL);
                 output.flush();
                 return;
             }
             
+            // Use the existing service to get saker for the active user
             List<Sak> saker = sakTjeneste.getSaker(aktivBruker);
+            
+            // Null check
+            if (saker == null) {
+                saker = new ArrayList<>();
+            }
+            
+            // Send success status code followed by data
             output.writeInt(Meldingstype.SUKSESS);
             output.writeObject(saker);
             output.flush();
         } catch (Exception e) {
+            // On error, send error status code
             output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Feil ved henting av sak: " + e.getMessage());
         }
     }
     
@@ -205,49 +244,74 @@ public class Klientbehandler implements Runnable {
         }
     }
     
-    private void handleSokSaker() throws IOException, ClassNotFoundException {
+    private void handleHentStatuser() throws IOException {
         try {
-            if (aktivBruker == null) {
-                output.writeInt(Meldingstype.FEIL);
-                output.flush();
-                return;
+            // Change getAllStatuses() to getAll()
+            List<Status> statuser = statusdao.getAll();
+            
+            if (statuser == null) {
+                statuser = new ArrayList<>();
             }
             
-            SøkeParams params = (SøkeParams) input.readObject();
-            
-            List<Sak> results = sakTjeneste.søkSaker(params);
-            
             output.writeInt(Meldingstype.SUKSESS);
-            output.writeObject(results);
+            output.writeObject(statuser);
             output.flush();
         } catch (Exception e) {
             output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Feil ved søking: " + e.getMessage());
-        }
-    }
-    
-    private void handleHentStatuser() throws IOException {
-        try {
-            List<Status> statuser = statusdao.getAll();
-            output.writeObject(statuser);
-            output.flush();
-        } catch (Exception e) {
-            output.writeObject(null);
-            output.flush();
-            System.err.println("Feil ved henting av statuser: " + e.getMessage());
         }
     }
     
     private void handleHentKategorier() throws IOException {
         try {
-            List<Kategori> kategorier = kategoridao.getAll();
+            // Fixed: Use kategoridao instead of kategoriTjeneste
+            List<Kategori> kategorier = kategoridao.getAllKategorier();
+            
+            if (kategorier == null) {
+                kategorier = new ArrayList<>();
+            }
+            
+            output.writeInt(Meldingstype.SUKSESS);
             output.writeObject(kategorier);
             output.flush();
         } catch (Exception e) {
-            output.writeObject(null);
+            output.writeInt(Meldingstype.FEIL);
             output.flush();
-            System.err.println("Feil ved henting av kategori: " + e.getMessage());
+        }
+    }
+    
+    private void handleHentPrioriteter() throws IOException {
+        try {
+            List<String> prioriteter = sakTjeneste.getAllPrioriteter();
+            
+            if (prioriteter == null) {
+                prioriteter = new ArrayList<>();
+            }
+            
+            output.writeInt(Meldingstype.SUKSESS);
+            output.writeObject(prioriteter);
+            output.flush();
+        } catch (Exception e) {
+            output.writeInt(Meldingstype.FEIL);
+            output.flush();
+        }
+    }
+    
+    private void handleSokSaker() throws IOException, ClassNotFoundException {
+        try {
+            SøkeParams params = (SøkeParams) input.readObject();
+            List<Sak> saker = sakTjeneste.searchSaker(params);
+            
+            if (saker == null) {
+                saker = new ArrayList<>();
+            }
+            
+            output.writeInt(Meldingstype.SUKSESS);
+            output.writeObject(saker);
+            output.flush();
+        } catch (ClassNotFoundException | IOException e) {
+            output.writeInt(Meldingstype.FEIL);
+            output.flush();
         }
     }
     
@@ -256,9 +320,10 @@ public class Klientbehandler implements Runnable {
             if (input != null) input.close();
             if (output != null) output.close();
             if (socket != null) socket.close();
-            if (connection != null) connection.close();
+            // Don't close the connection here as it may be shared with other handlers
+            // if (connection != null) connection.close();
         } catch (Exception e) {
-            System.err.println("Feil stenge connection: " + e.getMessage());
+            System.err.println("Error closing client connection: " + e.getMessage());
         }
     }
 }

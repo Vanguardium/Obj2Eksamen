@@ -67,4 +67,23 @@ public class Kategoridao implements Dao<Kategori> {
     public void update(Kategori kategori) {
 
     }
+
+    public List<Kategori> getAllKategorier() {
+        List<Kategori> kategoriList = new ArrayList<>();
+
+        try (PreparedStatement stmt = connection.prepareStatement("SELECT * FROM kategori")) {
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                Kategori kategori = new Kategori();
+                kategori.setKategoriId(rs.getInt("kategori_id"));
+                kategori.setKategoriNavn(rs.getString("kategori_navn"));
+                kategoriList.add(kategori);
+            }
+        } catch (Exception e) {
+            System.err.println("Error retrieving all categories: " + e.getMessage());
+        }
+
+        return kategoriList;
+    }
 }
