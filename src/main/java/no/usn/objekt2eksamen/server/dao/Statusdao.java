@@ -15,8 +15,8 @@ public class Statusdao implements Dao<Status> {
     }
 
     @Override
-    public void add(Status status) {
-
+    public int add(Status status) {
+        return -1;
     }
 
     @Override

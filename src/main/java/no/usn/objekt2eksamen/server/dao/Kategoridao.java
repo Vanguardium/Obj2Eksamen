@@ -15,8 +15,8 @@ public class Kategoridao implements Dao<Kategori> {
     }
 
     @Override
-    public void add(Kategori kategori) {
-
+    public int add(Kategori kategori) {
+        return -1;
     }
 
     @Override

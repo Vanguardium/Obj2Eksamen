@@ -3,7 +3,7 @@ package no.usn.objekt2eksamen.server.dao;
 import java.util.List;
 
 public interface Dao<T> {
-    void add(T t);
+    int add(T t);
 
     void remove(T t);
 

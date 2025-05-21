@@ -23,12 +23,6 @@ public class Sak {
     public Sak() {
     }
 
-    public enum Prioritet {
-        HØY,
-        MIDDELS,
-        LAV
-    }
-
     public Sak(int sakId, String tittel, String beskrivelse, Prioritet prioritet, int kategoriId, int statusId,
             String reporter, String motaker, LocalDateTime opprettet, LocalDateTime oppdatert,
             String utviklerkommentar, String testerTilbakemelding) {
@@ -44,6 +38,12 @@ public class Sak {
         setOppdatert(oppdatert);
         setUtviklerkommentar(utviklerkommentar);
         setTesterTilbakemelding(testerTilbakemelding);
+    }
+
+    public enum Prioritet {
+        HØY,
+        MIDDELS,
+        LAV
     }
 
     //getters og setters

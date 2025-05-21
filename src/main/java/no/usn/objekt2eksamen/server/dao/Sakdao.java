@@ -26,8 +26,33 @@ public class Sakdao implements Dao<Sak> {
     }
 
     @Override
-    public void add(Sak sak) {//TODO: er et krav
-
+    public int add(Sak sak) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("INSERT INTO saker (tittel, beskrivelse, prioritet, kategori_id, status_id, reporter, mottaker, opprettet, oppdatert, utviklerkommentar, tester_tilbakemelding) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)", java.sql.Statement.RETURN_GENERATED_KEYS);
+            statement.setString(1, sak.getTittel());
+            statement.setString(2, sak.getBeskrivelse());
+            statement.setString(3, sak.getPrioritet().toString());
+            statement.setInt(4, sak.getKategoriId());
+            statement.setInt(5, sak.getStatusId());
+            statement.setString(6, sak.getReporter());
+            statement.setString(7, sak.getMotaker());
+            statement.setTimestamp(8, java.sql.Timestamp.valueOf(sak.getOpprettet()));
+            if (sak.getOppdatert() != null) {
+                statement.setTimestamp(9, java.sql.Timestamp.valueOf(sak.getOppdatert()));
+            } else {
+                statement.setNull(9, java.sql.Types.TIMESTAMP);
+            }
+            statement.setString(10, sak.getUtviklerkommentar());
+            statement.setString(11, sak.getTesterTilbakemelding());
+            statement.executeUpdate();
+            ResultSet rs = statement.getGeneratedKeys();
+            if(rs.next()){
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return -1;
     }
 
     @Override
@@ -72,24 +97,10 @@ public class Sakdao implements Dao<Sak> {
     * Den virker ved å slå sammen sql-spørringene med StringBuilder og Stringbuilder.append*/
     public List<Sak> getMedSøkeParams(SøkeParams søkeParams) {
         try {
-            //TODO: fiks til like brukernavn
-            BrukerDao brukerDao = new BrukerDao(connection);
-            List<Bruker> allebrukere = brukerDao.getAll();
-
-            Bruker innloggetBruker = null;
-            for (Bruker b : allebrukere) {
-                if (b.getBrukernavn().equals(søkeParams.getMottaker())) {
-                    innloggetBruker = b;
-                    break;
-                }
-            }
 
             StringBuilder stringBuilder = new StringBuilder();
             List<Object> params = new ArrayList<>();
             stringBuilder.append("SELECT * FROM saker WHERE ");
-
-
-
 
             //bruker Sjekk, hvilken rolle har brukeren?
             if (søkeParams.getMottaker() != null && !søkeParams.getMottaker().isEmpty()) {
