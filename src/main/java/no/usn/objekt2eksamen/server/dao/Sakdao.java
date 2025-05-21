@@ -130,7 +130,16 @@ public class Sakdao implements Dao<Sak> {
             }
 
             //Status filtrering
-            List<Integer> statuser = søkeParams.getStatus();
+            List<Integer> statuser;
+            Object statusObj = søkeParams.getStatus();
+            if (statusObj instanceof List) {
+                statuser = (List<Integer>) statusObj;
+            } else if (statusObj instanceof Integer) {
+                statuser = new ArrayList<>();
+                statuser.add((Integer) statusObj);
+            } else {
+                statuser = null;
+            }
             if(statuser != null && !statuser.isEmpty()){
                 stringBuilder.append(" AND status_id IN (");
                 for (int i=0; i < statuser.size(); i++){

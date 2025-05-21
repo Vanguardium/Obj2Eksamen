@@ -1,6 +1,10 @@
 package no.usn.objekt2eksamen.server.modell;
 
-public class Status {
+import java.io.Serializable;
+
+public class Status implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     private int statusId;
     private String statusNavn;
     private String statusKode;

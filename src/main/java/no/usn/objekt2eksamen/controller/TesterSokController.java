@@ -56,20 +56,28 @@ public class TesterSokController implements Initializable {
     }
     
     private void configureTableColumns() {
-        idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        // Use the correct property names that match the getter methods in Sak class
+        idColumn.setCellValueFactory(new PropertyValueFactory<>("id")); // Changed back to "id"
         tittelColumn.setCellValueFactory(new PropertyValueFactory<>("tittel"));
         beskriveleseColumn.setCellValueFactory(new PropertyValueFactory<>("beskrivelse"));
+        
+        // Use cell value factories with explicit property access for complex properties
         statusColumn.setCellValueFactory(cellData -> {
-            if (cellData.getValue().getStatus() != null) {
+            Sak sak = cellData.getValue();
+            if (sak != null && sak.getStatus() != null) {
                 return javafx.beans.binding.Bindings.createStringBinding(
-                        () -> cellData.getValue().getStatus().getStatusNavn());
+                        () -> sak.getStatus().getStatusNavn());
             }
             return javafx.beans.binding.Bindings.createStringBinding(() -> "N/A");
         });
-        prioritetColumn.setCellValueFactory(cellData -> 
-            javafx.beans.binding.Bindings.createStringBinding(
-                () -> cellData.getValue().getPrioritet() != null ? 
-                      cellData.getValue().getPrioritet().toString() : "N/A"));
+        
+        prioritetColumn.setCellValueFactory(cellData -> {
+            Sak sak = cellData.getValue();
+            return javafx.beans.binding.Bindings.createStringBinding(
+                () -> sak != null && sak.getPrioritet() != null ? 
+                      sak.getPrioritet().toString() : "N/A");
+        });
+        
         datoColumn.setCellValueFactory(new PropertyValueFactory<>("opprettet"));
     }
     

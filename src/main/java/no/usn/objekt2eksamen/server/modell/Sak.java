@@ -1,8 +1,11 @@
 package no.usn.objekt2eksamen.server.modell;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class Sak {
+public class Sak implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     private int sakId;
     private String tittel;
     private String beskrivelse;

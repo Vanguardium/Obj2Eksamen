@@ -1,58 +1,59 @@
 package no.usn.objekt2eksamen.model.tester;
 
-
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
-import no.usn.objekt2eksamen.server.dao.Sakdao;
-import no.usn.objekt2eksamen.server.dao.Statusdao;
-import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
 import no.usn.objekt2eksamen.server.modell.Sak;
 import no.usn.objekt2eksamen.controller.TesterInnsendteSakerController;
 import no.usn.objekt2eksamen.model.SideBehandler;
+import no.usn.objekt2eksamen.kommunikasjon.ServerKlient;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-
-
 
 public class TesterInnsendteSaker implements SideBehandler {
     private Parent view;
     private List<Sak> saker;
-    private Connection connection;
-    private Sakdao sakDao;
+    private ServerKlient serverKlient;
     
     public TesterInnsendteSaker() {
-        initializeDatabase();
+        initializeServerConnection();
         loadSaker();
         initializeView();
     }
     
-    // Oppretter databaseforbindelsen og sakDao
-    private void initializeDatabase() {
+    // Connect to server using the ServerKlient singleton
+    private void initializeServerConnection() {
         try {
-            connection = DbUtil.getConnection();
-            Statusdao statusDao = new Statusdao(connection);
-            sakDao = new Sakdao(connection, statusDao);
-        } catch (SQLException e) {
+            serverKlient = ServerKlient.getInstance();
+            if (!serverKlient.isConnected()) {
+                serverKlient.connectToServer();
+            }
+        } catch (IOException e) {
             e.printStackTrace();
-            System.err.println("Klarte ikke å koble til databasen: " + e.getMessage());
+            System.err.println("Kunne ikke koble til serveren: " + e.getMessage());
         }
     }
     
-    // Laster saker fra databasen og lagrer dem i en liste
+    // Laster databasen fra serveren
     private void loadSaker() {
         saker = new ArrayList<>();
-        try {
-            if (sakDao != null) {
-                saker = sakDao.getAll();
+        if (serverKlient != null && serverKlient.isConnected()) {
+            try {
+                saker = serverKlient.hentSaker();
+                System.out.println("Funnet " + (saker != null ? saker.size() : 0) + " saker fra databasen");
+                if (saker == null) {
+                    saker = new ArrayList<>();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                System.err.println("Henting av saker feilet: " + e.getMessage());
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+        } else {
+            System.out.println("Henting av saker feilet fra ServerKlient" + 
+                              (serverKlient == null ? "null" : "Ikke tilkoblet"));
         }
     }
     
@@ -61,7 +62,7 @@ public class TesterInnsendteSaker implements SideBehandler {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/frontend/view/testerinnsendtesaker-view.fxml"));
             view = loader.load();
             
-            // Sender saker til controlleren
+            // Sender saker til controller
             TesterInnsendteSakerController controller = loader.getController();
             controller.setModel(this);
             
@@ -74,7 +75,7 @@ public class TesterInnsendteSaker implements SideBehandler {
         }
     }
     
-    // Tilgang til data, blir hentet av controlleren
+    // Tilgang til data, kan brukes av controller
     public List<Sak> getSaker() {
         return saker;
     }
@@ -84,14 +85,12 @@ public class TesterInnsendteSaker implements SideBehandler {
         return view;
     }
     
-    // Clean up resources
+    // 
     public void close() {
-        if (connection != null) {
-            try {
-                connection.close();
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
-        }
+    }
+    
+    // Metode for å oppdatere saker
+    public void refreshSaker() {
+        loadSaker();
     }
 }
