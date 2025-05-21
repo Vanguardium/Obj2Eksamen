@@ -1,28 +1,23 @@
 package no.usn.objekt2eksamen.controller;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.ListCell;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
-import javafx.scene.Node;
-import no.usn.objekt2eksamen.frontend.socket.Klient; // Using Klient instead of ServerKlient
-import no.usn.objekt2eksamen.server.kommunikasjon.KommandoMelding;
+import javafx.scene.layout.HBox;
+import no.usn.objekt2eksamen.frontend.MainApplication;
+import no.usn.objekt2eksamen.frontend.socket.Klient;
 import no.usn.objekt2eksamen.model.leder.Leder;
 import no.usn.objekt2eksamen.model.tester.Tester;
 import no.usn.objekt2eksamen.model.utvikler.Utvikler;
-import no.usn.objekt2eksamen.server.modell.Bruker;
 
 import java.io.*;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
@@ -30,27 +25,34 @@ public class MainController implements Initializable {
     private StackPane contentArea;
     
     @FXML
-    private ComboBox<Bruker> userComboBox;
+    private HBox navigationButtonsBox;
     
     private Klient klient; // Using Klient instance
     
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         if (initializeServerConnection()) {
-            loadUsers();
+            setupNavigationButtons();
         } else {
             displayConnectionError();
         }
     }
     
     /**
-     * Initialize connection to server using Klient
+     * Initialize connection to server using Klient from MainApplication
      * @return true if connection was successful, false otherwise
      */
     private boolean initializeServerConnection() {
         try {
-            klient = new Klient(); // Create new Klient instance
-            return klient.kobleOpp(); // Connect to server
+            // Use the shared client instance from MainApplication
+            klient = MainApplication.getKlient();
+            
+            if (klient == null) {
+                System.err.println("Failed to get Klient instance from MainApplication");
+                return false;
+            }
+            
+            return true;
         } catch (Exception e) {
             e.printStackTrace();
             return false;
@@ -65,99 +67,43 @@ public class MainController implements Initializable {
     }
     
     /**
-     * Load users from database through Klient
+     * Set up role navigation buttons
      */
-    private void loadUsers() {
-        try {
-            // Using Klient's convenient hentBruker() method
-            List<Bruker> brukere = klient.hentBruker();
+    private void setupNavigationButtons() {
+        // Create role navigation buttons if they don't exist in FXML
+        if (navigationButtonsBox == null) {
+            navigationButtonsBox = new HBox(10); // 10px spacing
             
-            if (brukere != null && !brukere.isEmpty()) {
-                // Convert to observable list and populate ComboBox
-                ObservableList<Bruker> observableBrukere = 
-                    FXCollections.observableArrayList(brukere);
-                userComboBox.setItems(observableBrukere);
-                
-                // Configure display of users in ComboBox
-                configureUserComboBox();
-            } else {
-                // Alternative: use sendKommando directly
-                KommandoMelding svar = klient.sendKommando(
-                    KommandoMelding.Kommando.HENT_BRUKERE, 
-                    null
-                );
-                
-                if (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
-                    @SuppressWarnings("unchecked")
-                    List<Bruker> mottatteBrukere = (List<Bruker>) svar.getPayload();
-                    
-                    if (mottatteBrukere != null && !mottatteBrukere.isEmpty()) {
-                        ObservableList<Bruker> observableBrukere = 
-                            FXCollections.observableArrayList(mottatteBrukere);
-                        userComboBox.setItems(observableBrukere);
-                        configureUserComboBox();
-                    }
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.err.println("Feil ved henting av brukere: " + e.getMessage());
+            // Add to the top of the contentArea or somewhere appropriate
+            contentArea.getChildren().add(0, navigationButtonsBox);
         }
-    }
-    
-    private void configureUserComboBox() {
-        // Set cell factory to display username
-        userComboBox.setCellFactory(param -> new ListCell<Bruker>() {
-            @Override
-            protected void updateItem(Bruker bruker, boolean empty) {
-                super.updateItem(bruker, empty);
-                setText(empty || bruker == null ? "" : bruker.getBrukernavn());
-            }
-        });
         
-        // Configure the button cell
-        userComboBox.setButtonCell(new ListCell<Bruker>() {
-            @Override
-            protected void updateItem(Bruker bruker, boolean empty) {
-                super.updateItem(bruker, empty);
-                setText(empty || bruker == null ? "" : bruker.getBrukernavn());
-            }
-        });
+        // Clear existing buttons
+        navigationButtonsBox.getChildren().clear();
         
-        userComboBox.setPromptText("Velg bruker");
+        // Create role buttons
+        Button lederButton = createRoleButton("Leder", event -> goToLeder(event));
+        Button utviklerButton = createRoleButton("Utvikler", event -> goToUtvikler(event));
+        Button testerButton = createRoleButton("Tester", event -> goToTester(event));
+        
+        // Add buttons to the container
+        navigationButtonsBox.getChildren().addAll(lederButton, utviklerButton, testerButton);
     }
     
-    @FXML
-    private void handleUserSelection(ActionEvent event) {
-        Bruker selectedBruker = userComboBox.getValue();
-        if (selectedBruker != null) {
-            // FIXED: Changed from HENT_BRUKERE to VELG_BRUKER
-            KommandoMelding svar = klient.sendKommando(
-                KommandoMelding.Kommando.VELG_BRUKER, // Fixed command
-                selectedBruker.getBrukernavn()
-            );
-            
-            boolean success = (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS);
-            
-            if (success) {
-                String rolle = selectedBruker.getRolle().toLowerCase();
-                switch (rolle) {
-                    case "leder":
-                        goToLeder();
-                        break;
-                    case "utvikler":
-                        goToUtvikler();
-                        break;
-                    case "tester":
-                        goToTester();
-                        break;
-                }
-            } else {
-                System.err.println("Serveren avviste brukervalget");
-            }
-        }
+    /**
+     * Create a styled role button
+     */
+    private Button createRoleButton(String text, javafx.event.EventHandler<ActionEvent> handler) {
+        Button button = new Button(text);
+        button.setOnAction(handler);
+        button.setPrefWidth(120);
+        button.setStyle("-fx-font-size: 14px;");
+        return button;
     }
     
+    /**
+     * Load a page by FXML path
+     */
     public void loadPage(String fxmlPath) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
@@ -169,32 +115,74 @@ public class MainController implements Initializable {
         }
     }
     
+    /**
+     * Load a view directly
+     */
     public void loadView(Parent view) {
         contentArea.getChildren().clear();
         contentArea.getChildren().add(view);
     }
     
+    /**
+     * Navigate to Leder view
+     */
     @FXML
-    private void goToLeder() {
+    private void goToLeder(ActionEvent event) {
         Leder leder = new Leder();
+        // Pass Klient to Leder if needed
+        if (leder instanceof KlientAware) {
+            ((KlientAware) leder).setKlient(klient);
+        }
         loadView(leder.getView());
     }
     
+    /**
+     * Navigate to Utvikler view
+     */
     @FXML
-    private void goToUtvikler() {
+    private void goToUtvikler(ActionEvent event) {
         Utvikler utvikler = new Utvikler();
+        // Pass Klient to Utvikler if needed
+        if (utvikler instanceof KlientAware) {
+            ((KlientAware) utvikler).setKlient(klient);
+        }
         loadView(utvikler.getView());
     }
     
+    /**
+     * Navigate to Tester view
+     */
     @FXML
-    private void goToTester() {
+    private void goToTester(ActionEvent event) {
         Tester tester = new Tester();
+        // Pass Klient to Tester if needed
+        if (tester instanceof KlientAware) {
+            ((KlientAware) tester).setKlient(klient);
+        }
         loadView(tester.getView());
     }
     
-    public void close() {
-        if (klient != null) {
-            klient.kobleNed(); // Using kobleNed() from Klient
-        }
+    /**
+     * Handle user selection from ComboBox
+     * This method exists to maintain compatibility with the FXML
+     */
+    @FXML
+    private void handleUserSelection(ActionEvent event) {
+        // This method is referenced in the FXML but no longer used in our direct navigation approach
+        System.out.println("Note: handleUserSelection was called but does nothing in the current implementation");
+        
+        // If you want to restore functionality later, you can add code here
+        // For now, we're using direct role navigation buttons
     }
+    
+    public void close() {
+        // No need to do anything here since MainApplication handles cleanup
+    }
+}
+
+/**
+ * Interface for components that need Klient access
+ */
+interface KlientAware {
+    void setKlient(Klient klient);
 }

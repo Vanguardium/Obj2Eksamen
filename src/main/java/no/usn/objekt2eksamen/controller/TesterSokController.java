@@ -12,40 +12,40 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-import no.usn.objekt2eksamen.server.modell.Kategori;
-import no.usn.objekt2eksamen.server.modell.Sak;
-import no.usn.objekt2eksamen.server.modell.Status;
-import no.usn.objekt2eksamen.server.modell.Prioritet;
+import javafx.util.Callback;
+import no.usn.objekt2eksamen.frontend.socket.Klient;
 import no.usn.objekt2eksamen.model.tester.TesterSok;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ResourceBundle;
 
-public class TesterSokController implements Initializable {
+public class TesterSokController implements Initializable, KlientAware {
     
     @FXML private TextField reporterField;
-    @FXML private ComboBox<Status> statusComboBox;
-    @FXML private ComboBox<Kategori> kategoriComboBox;
-    @FXML private ComboBox<String> prioritetComboBox; // Changed from Prioritet to String
+    @FXML private ComboBox<Object> statusComboBox;    // Changed to Object
+    @FXML private ComboBox<Object> kategoriComboBox;  // Changed to Object
+    @FXML private ComboBox<String> prioritetComboBox; 
     @FXML private DatePicker fromDatePicker;
     @FXML private DatePicker toDatePicker;
     
-    @FXML private TableView<Sak> sakTable;
-    @FXML private TableColumn<Sak, Integer> idColumn;
-    @FXML private TableColumn<Sak, String> tittelColumn;
-    @FXML private TableColumn<Sak, String> beskriveleseColumn;
-    @FXML private TableColumn<Sak, String> statusColumn;
-    @FXML private TableColumn<Sak, String> prioritetColumn;
-    @FXML private TableColumn<Sak, LocalDateTime> datoColumn;
+    @FXML private TableView<Object> sakTable;         // Changed to Object
+    @FXML private TableColumn<Object, Integer> idColumn;
+    @FXML private TableColumn<Object, String> tittelColumn;
+    @FXML private TableColumn<Object, String> beskriveleseColumn;
+    @FXML private TableColumn<Object, String> statusColumn;
+    @FXML private TableColumn<Object, String> prioritetColumn;
+    @FXML private TableColumn<Object, LocalDateTime> datoColumn;
     
     @FXML private Label resultLabel;
     
     private TesterSok model;
-    private ObservableList<Sak> sakData;
+    private ObservableList<Object> sakData;
+    private Klient klient;
     
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -56,30 +56,79 @@ public class TesterSokController implements Initializable {
         resultLabel.setText("Velg søkekriterier og trykk på 'Søk'");
     }
     
+    @Override
+    public void setKlient(Klient klient) {
+        this.klient = klient;
+    }
+    
     private void configureTableColumns() {
-        // Use the correct property names that match the getter methods in Sak class
-        idColumn.setCellValueFactory(new PropertyValueFactory<>("id")); // Changed back to "id"
-        tittelColumn.setCellValueFactory(new PropertyValueFactory<>("tittel"));
-        beskriveleseColumn.setCellValueFactory(new PropertyValueFactory<>("beskrivelse"));
+        // Use property access via reflection for safety
+        idColumn.setCellValueFactory(createSafeCellValueFactory("getId", -1));
+        tittelColumn.setCellValueFactory(createSafeCellValueFactory("getTittel", ""));
+        beskriveleseColumn.setCellValueFactory(createSafeCellValueFactory("getBeskrivelse", ""));
         
-        // Use cell value factories with explicit property access for complex properties
+        // Use cell factories for complex properties
         statusColumn.setCellValueFactory(cellData -> {
-            Sak sak = cellData.getValue();
-            if (sak != null && sak.getStatus() != null) {
-                return javafx.beans.binding.Bindings.createStringBinding(
-                        () -> sak.getStatus().getStatusNavn());
-            }
-            return javafx.beans.binding.Bindings.createStringBinding(() -> "N/A");
+            Object sak = cellData.getValue();
+            return javafx.beans.binding.Bindings.createStringBinding(() -> {
+                try {
+                    Object status = getPropertyValue(sak, "getStatus");
+                    if (status != null) {
+                        return getPropertyValue(status, "getStatusNavn").toString();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                return "N/A";
+            });
         });
         
         prioritetColumn.setCellValueFactory(cellData -> {
-            Sak sak = cellData.getValue();
-            return javafx.beans.binding.Bindings.createStringBinding(
-                () -> sak != null && sak.getPrioritet() != null ? 
-                      sak.getPrioritet().toString() : "N/A");
+            Object sak = cellData.getValue();
+            return javafx.beans.binding.Bindings.createStringBinding(() -> {
+                try {
+                    Object prioritet = getPropertyValue(sak, "getPrioritet");
+                    if (prioritet != null) {
+                        return prioritet.toString();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                return "N/A";
+            });
         });
         
-        datoColumn.setCellValueFactory(new PropertyValueFactory<>("opprettet"));
+        datoColumn.setCellValueFactory(createSafeCellValueFactory("getOpprettet", null));
+    }
+    
+    // Safe cell value factory using reflection
+    private <T> Callback<TableColumn.CellDataFeatures<Object, T>, javafx.beans.value.ObservableValue<T>> 
+            createSafeCellValueFactory(String getterName, T defaultValue) {
+        
+        return cellData -> {
+            Object rowObject = cellData.getValue();
+            return javafx.beans.binding.Bindings.createObjectBinding(() -> {
+                try {
+                    Method getter = rowObject.getClass().getMethod(getterName);
+                    @SuppressWarnings("unchecked")
+                    T value = (T) getter.invoke(rowObject);
+                    return value != null ? value : defaultValue;
+                } catch (Exception e) {
+                    return defaultValue;
+                }
+            });
+        };
+    }
+    
+    // Helper method to get property values using reflection
+    private Object getPropertyValue(Object obj, String getterName) {
+        try {
+            if (obj == null) return null;
+            Method getter = obj.getClass().getMethod(getterName);
+            return getter.invoke(obj);
+        } catch (Exception e) {
+            return null;
+        }
     }
     
     public void setModel(TesterSok model) {
@@ -102,59 +151,79 @@ public class TesterSokController implements Initializable {
             // Add all categories
             kategoriComboBox.getItems().addAll(model.getKategorier());
             
-            // Add all priorities (now as strings)
+            // Add all priorities
             prioritetComboBox.getItems().addAll(model.getPrioriteter());
             
             // Set cell factories to display names properly
-            statusComboBox.setCellFactory(param -> new ListCell<Status>() {
+            statusComboBox.setCellFactory(param -> new ListCell<Object>() {
                 @Override
-                protected void updateItem(Status item, boolean empty) {
+                protected void updateItem(Object item, boolean empty) {
                     super.updateItem(item, empty);
                     if (empty || item == null) {
                         setText("Alle statuser");
                     } else {
-                        setText(item.getStatusNavn());
+                        try {
+                            // Get status name using reflection
+                            Method getNameMethod = item.getClass().getMethod("getStatusNavn");
+                            setText((String) getNameMethod.invoke(item));
+                        } catch (Exception e) {
+                            setText(item.toString());
+                        }
                     }
                 }
             });
             
-            statusComboBox.setButtonCell(new ListCell<Status>() {
+            statusComboBox.setButtonCell(new ListCell<Object>() {
                 @Override
-                protected void updateItem(Status item, boolean empty) {
+                protected void updateItem(Object item, boolean empty) {
                     super.updateItem(item, empty);
                     if (empty || item == null) {
                         setText("Alle statuser");
                     } else {
-                        setText(item.getStatusNavn());
+                        try {
+                            Method getNameMethod = item.getClass().getMethod("getStatusNavn");
+                            setText((String) getNameMethod.invoke(item));
+                        } catch (Exception e) {
+                            setText(item.toString());
+                        }
                     }
                 }
             });
             
-            kategoriComboBox.setCellFactory(param -> new ListCell<Kategori>() {
+            kategoriComboBox.setCellFactory(param -> new ListCell<Object>() {
                 @Override
-                protected void updateItem(Kategori item, boolean empty) {
+                protected void updateItem(Object item, boolean empty) {
                     super.updateItem(item, empty);
                     if (empty || item == null) {
                         setText("Alle kategorier");
                     } else {
-                        setText(item.getKategoriNavn());
+                        try {
+                            Method getNameMethod = item.getClass().getMethod("getKategoriNavn");
+                            setText((String) getNameMethod.invoke(item));
+                        } catch (Exception e) {
+                            setText(item.toString());
+                        }
                     }
                 }
             });
             
-            kategoriComboBox.setButtonCell(new ListCell<Kategori>() {
+            kategoriComboBox.setButtonCell(new ListCell<Object>() {
                 @Override
-                protected void updateItem(Kategori item, boolean empty) {
+                protected void updateItem(Object item, boolean empty) {
                     super.updateItem(item, empty);
                     if (empty || item == null) {
                         setText("Alle kategorier");
                     } else {
-                        setText(item.getKategoriNavn());
+                        try {
+                            Method getNameMethod = item.getClass().getMethod("getKategoriNavn");
+                            setText((String) getNameMethod.invoke(item));
+                        } catch (Exception e) {
+                            setText(item.toString());
+                        }
                     }
                 }
             });
             
-            // Updated to handle String values instead of Prioritet enum
             prioritetComboBox.setCellFactory(param -> new ListCell<String>() {
                 @Override
                 protected void updateItem(String item, boolean empty) {
@@ -190,28 +259,17 @@ public class TesterSokController implements Initializable {
         
         // Get all search criteria
         String reporter = reporterField.getText();
-        Status selectedStatus = statusComboBox.getValue();
-        Kategori selectedKategori = kategoriComboBox.getValue();
-        
-        // FIXED: Convert prioritet string to Prioritet enum if not null
-        Prioritet selectedPrioritet = null;
+        Object selectedStatus = statusComboBox.getValue();
+        Object selectedKategori = kategoriComboBox.getValue();
         String prioritetStr = prioritetComboBox.getValue();
-        if (prioritetStr != null) {
-            try {
-                selectedPrioritet = Prioritet.valueOf(prioritetStr);
-            } catch (IllegalArgumentException e) {
-                // Handle invalid priority string
-                System.err.println("Invalid priority: " + prioritetStr);
-            }
-        }
         
         LocalDate fromDate = fromDatePicker.getValue();
         LocalDate toDate = toDatePicker.getValue();
         
         // Search with all criteria
-        List<Sak> results = model.searchSaker(reporter, selectedStatus, 
-                                             selectedKategori, selectedPrioritet, 
-                                             fromDate, toDate);
+        List<Object> results = model.searchSaker(reporter, selectedStatus, 
+                                              selectedKategori, prioritetStr, 
+                                              fromDate, toDate);
         
         updateTableWithResults(results);
     }
@@ -232,8 +290,7 @@ public class TesterSokController implements Initializable {
         resultLabel.setText("Velg søkekriterier og trykk på 'Søk'");
     }
     
-    // In TesterSokController class - Make sure your updateTableWithResults method is safe
-    private void updateTableWithResults(List<Sak> results) {
+    private void updateTableWithResults(List<Object> results) {
         // Create a new ObservableList from the results
         sakData = FXCollections.observableArrayList(results);
         
@@ -273,4 +330,11 @@ public class TesterSokController implements Initializable {
             e.printStackTrace();
         }
     }
+}
+
+/**
+ * Interface for controllers that need Klient access
+ */
+interface KlientAware {
+    void setKlient(Klient klient);
 }

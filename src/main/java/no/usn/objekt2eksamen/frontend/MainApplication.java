@@ -4,35 +4,23 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
-import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
 import no.usn.objekt2eksamen.frontend.socket.Klient;
-import no.usn.objekt2eksamen.server.kommunikasjon.SakServer;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class MainApplication extends Application {
     private Klient klient;
-    private SakServer server;
-    private ExecutorService serverExecutor;
+    private static Klient klientInstance;
+    
+    // Public static getter for the client
+    public static Klient getKlient() {
+        return klientInstance;
+    }
     
     @Override
     public void start(Stage vindu) throws IOException {
         try {
-            // Initialize database
-            initializeDatabase();
-            
-            // Start the server first
-            startServer();
-            
-            // Wait a moment for the server to initialize
-            Thread.sleep(1000);
-            
             // Connect to server
             connectToServer();
             
@@ -48,36 +36,17 @@ public class MainApplication extends Application {
             
         } catch (Exception e) {
             e.printStackTrace();
-            showError("Error", "Application error: " + e.getMessage());
+            System.err.println("Application error: " + e.getMessage());
             Platform.exit();
         }
     }
     
-    private void initializeDatabase() throws SQLException {
-        // Initialize the database
-        DbUtil.initDatabase();
-    }
-    
-    private void startServer() {
-        server = new SakServer();
-        serverExecutor = Executors.newSingleThreadExecutor();
-        
-        serverExecutor.submit(() -> {
-            try {
-                server.start();
-            } catch (Exception e) {
-                e.printStackTrace();
-                System.err.println("Error starting server: " + e.getMessage());
-            }
-        });
-        
-        System.out.println("Server started in background");
-    }
-    
     private void connectToServer() {
         try {
-            // Create new Klient instance
+            // Create new Klient instance (defaults to localhost:8000)
+            // For production, you might want to configure this with external settings
             klient = new Klient();
+            klientInstance = klient;
             
             // Connect to server
             boolean connected = klient.kobleOpp();
@@ -90,12 +59,11 @@ public class MainApplication extends Application {
             e.printStackTrace();
             System.err.println("Error connecting to server: " + e.getMessage());
             
-            // Show error dialog but allow application to continue
-            Platform.runLater(() -> 
-                showError("Connection Error", 
-                          "Could not connect to server: " + e.getMessage() + 
-                          "\nSome features may be unavailable.")
-            );
+            // Exit application if server connection fails
+            Platform.runLater(() -> {
+                System.err.println("Exiting application due to server connection failure");
+                Platform.exit();
+            });
         }
     }
     
@@ -109,28 +77,6 @@ public class MainApplication extends Application {
                 e.printStackTrace();
             }
         }
-        
-        // Stop the server if running
-        if (server != null) {
-            try {
-                server.avslutt();
-                System.out.println("Server stopped");
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        
-        // Shut down executor if running
-        if (serverExecutor != null && !serverExecutor.isShutdown()) {
-            serverExecutor.shutdownNow();
-        }
-    }
-    
-    private void showError(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, message, ButtonType.OK);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.showAndWait();
     }
 
     @Override

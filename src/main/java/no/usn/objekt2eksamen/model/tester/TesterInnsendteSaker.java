@@ -1,7 +1,6 @@
 package no.usn.objekt2eksamen.model.tester;
 
 import javafx.application.Platform;
-import javafx.concurrent.Task;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
@@ -48,7 +47,7 @@ public class TesterInnsendteSaker implements SideBehandler {
         
         try {
             KommandoMelding svar = klient.sendKommando(
-                KommandoMelding.Kommando.HENT_SAKER, null);
+                KommandoMelding.Kommando.HENT_ALLE_SAKER, null);
             
             if (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
                 @SuppressWarnings("unchecked")
@@ -61,11 +60,11 @@ public class TesterInnsendteSaker implements SideBehandler {
                     }
                     
                     if (controller != null) {
-                        controller.updateTableData(); // Use this instead of updateView()
+                        controller.setSaker(saker);
                     }
                 });
                 
-                System.out.println("Loaded " + (mottatteSaker != null ? mottatteSaker.size() : 0) + " cases");
+                System.out.println("Lastet inn " + (mottatteSaker != null ? mottatteSaker.size() : 0) + " saker");
             } else {
                 handleConnectionError("Error loading cases: " + 
                     (svar != null ? svar.getPayload() : "No response from server"));
