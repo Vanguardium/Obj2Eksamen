@@ -3,11 +3,16 @@ package no.usn.objekt2eksamen.server.kommunikasjon;
 
 
 import no.usn.objekt2eksamen.server.dao.BrukerDao;
+import no.usn.objekt2eksamen.server.dao.Kategoridao;
+import no.usn.objekt2eksamen.server.dao.Sakdao;
+import no.usn.objekt2eksamen.server.dao.Statusdao;
 import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
 import no.usn.objekt2eksamen.server.modell.Bruker;
+import no.usn.objekt2eksamen.server.modell.Sak;
 
 import java.io.*;
 import java.net.Socket;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -17,6 +22,9 @@ class KlientHåndterer implements Runnable {
     private ObjectInputStream inn;
 
     private BrukerDao brukerDao;
+    private Sakdao sakDao;
+    private Kategoridao kategoriDao;
+    private Statusdao statusDao;
 
     public KlientHåndterer(Socket socket) {
         this.klientSocket = socket;
@@ -28,7 +36,11 @@ class KlientHåndterer implements Runnable {
             System.err.println("Feil ved opprettelse av strømmer: " + e.getMessage());
         }
         try {
-            this.brukerDao = new BrukerDao(DbUtil.getConnection());
+            Connection connection = DbUtil.getConnection();
+            this.brukerDao = new BrukerDao(connection);
+            this.kategoriDao = new Kategoridao(connection);
+            this.statusDao = new Statusdao(connection);
+            this.sakDao = new Sakdao(connection, statusDao, kategoriDao);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -69,10 +81,21 @@ class KlientHåndterer implements Runnable {
 //                }
 //                break;
 
-            case HENT_BRUKERE:
+            case HENT_BRUKERE: {
                 List<Bruker> alleBrukere = brukerDao.getAll();
                 sendSvar(KommandoMelding.Kommando.SUKSESS, (Serializable) alleBrukere);
                 break;
+            }
+
+            case OPPRETT_SAK:{
+                Sak sak = melding.getPayloadAs(Sak.class);
+                int sakId = sakDao.add(sak);
+                sendSvar(KommandoMelding.Kommando.SUKSESS, sakDao.get(sakId));
+                break;
+            }
+
+
+
 
             default:
                 sendFeil("Ikke støttet operasjon: " + melding.getKommando());

@@ -43,7 +43,7 @@ public class Sak implements Serializable {
         setTesterTilbakemelding(testerTilbakemelding);
     }
 
-    public enum Prioritet {
+    public enum Prioritet implements Serializable {
         HØY,
         MIDDELS,
         LAV

@@ -1,6 +1,8 @@
 package no.usn.objekt2eksamen.server.modell;
 
-public class Kategori {
+import java.io.Serializable;
+
+public class Kategori implements Serializable {
     private int kategoriId;
     private String kategoriNavn;
 

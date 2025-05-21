@@ -1,16 +1,18 @@
-package no.usn.objekt2eksamen.server.konfigurasjon;
+package no.usn.objekt2eksamen.frontend.socket;
 
 import no.usn.objekt2eksamen.server.kommunikasjon.KommandoMelding;
 import no.usn.objekt2eksamen.server.modell.Bruker;
+import no.usn.objekt2eksamen.server.modell.Sak;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.Socket;
+import java.time.LocalDateTime;
 import java.util.List;
 
-class Klient {
+public class Klient {
     private Socket socket;
     private ObjectOutputStream ut;
     private ObjectInputStream inn;
@@ -63,20 +65,6 @@ class Klient {
         }
     }
 
-    // Brukeroperasjoner
-//    public Bruker opprettBruker(String navn, int alder) {
-//        Bruker nyBruker = new Bruker(navn, alder);
-//        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPRETT_BRUKER, nyBruker);
-//
-//        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
-//            return svar.getPayloadAs(Bruker.class);
-//        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
-//            String feil = (String) svar.getPayload();
-//            System.err.println("Feil ved opprettelse av bruker: " + feil);
-//        }
-//        return null;
-//    }
-
     public List<Bruker> hentBruker() {
         KommandoMelding svar = sendKommando(KommandoMelding.Kommando.HENT_BRUKERE, null);
 
@@ -89,31 +77,17 @@ class Klient {
         return null;
     }
 
-    // Produktoperasjoner
-//    public Produkt opprettProdukt(String navn, double pris) {
-//        Produkt nyttProdukt = new Produkt(navn, pris);
-//        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPRETT_PRODUKT, nyttProdukt);
-//
-//        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
-//            return svar.getPayloadAs(Produkt.class);
-//        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
-//            String feil = (String) svar.getPayload();
-//            System.err.println("Feil ved opprettelse av produkt: " + feil);
-//        }
-//        return null;
-//    }
-//
-//    public Produkt hentProdukt(int id) {
-//        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.HENT_PRODUKT, id);
-//
-//        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
-//            return svar.getPayloadAs(Produkt.class);
-//        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
-//            String feil = (String) svar.getPayload();
-//            System.err.println("Feil ved henting av produkt: " + feil);
-//        }
-//        return null;
-//    }
+    public Sak opprettSak(Sak sak) {
+        KommandoMelding svar = sendKommando(KommandoMelding.Kommando.OPPRETT_SAK, sak);
+
+        if (svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+            return svar.getPayloadAs(Sak.class);
+        } else if (svar.getKommando() == KommandoMelding.Kommando.FEIL) {
+            String feil = (String) svar.getPayload();
+            System.err.println("Feil ved opprettelse av sak: " + feil);
+        }
+        return null;
+    }
 
     public void kobleNed() {
         try {
@@ -126,13 +100,37 @@ class Klient {
         }
     }
 
+    // kun for testing av klient, JavaFX må lage sin egen instans av klient på samme måte som her
+    // JavaFX skal ikke kalle Dao direkte!!! skal kun komunisere via denne klassen.
+    // ikke bruk sockets utenfor denne klassen på klienten, gjør det gjennom denne klassen.
     public static void main(String[] args) {
         Klient klient = new Klient();
+        Sak nySak = new Sak(
+                -1,
+                "Test-tittel",
+                "Test-beskrivelse",
+                Sak.Prioritet.HØY,
+                1,
+                1,
+                "tester",
+                "utvikler",
+                LocalDateTime.now(),
+                null,
+                null,
+                null);
 
         if (klient.kobleOpp()) {
             try {
               List<Bruker> list = klient.hentBruker();
               System.out.println("Brukere: " + list);
+
+                Sak opprettetSak = klient.opprettSak(nySak);
+                if (opprettetSak != null) {
+                    System.out.println("Opprettet sak: " + opprettetSak);
+                } else {
+                    System.out.println("Feil ved opprettelse av sak");
+                }
+
             } catch (Exception e) {
                 System.err.println("Feil under behandling: " + e.getMessage());
             } finally {
