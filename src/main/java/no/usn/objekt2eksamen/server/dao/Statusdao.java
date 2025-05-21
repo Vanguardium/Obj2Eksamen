@@ -5,7 +5,6 @@ import no.usn.objekt2eksamen.server.modell.Status;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.util.ArrayList;
 import java.util.List;
 
 public class Statusdao implements Dao<Status> {
@@ -16,8 +15,8 @@ public class Statusdao implements Dao<Status> {
     }
 
     @Override
-    public void add(Status status) {
-
+    public int add(Status status) {
+        return -1;
     }
 
     @Override
@@ -48,23 +47,22 @@ public class Statusdao implements Dao<Status> {
 
     @Override
     public List<Status> getAll() {
-        List<Status> statusList = new ArrayList<>();
+        try{
+            PreparedStatement statement = connection.prepareStatement("SELECT * FROM status");
+            ResultSet rs = statement.executeQuery();
+            List<Status> status = new java.util.ArrayList<>();
 
-        try (PreparedStatement stmt = connection.prepareStatement("SELECT * FROM status")) {
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                Status status = new Status();
-                status.setStatusId(rs.getInt("status_id"));
-                status.setStatusNavn(rs.getString("status_navn"));
-                status.setStatusKode(rs.getString("status_kode"));
-                statusList.add(status);
+            while(rs.next()){
+                Status stat = new Status();
+                stat.setStatusId(rs.getInt("status_id"));
+                stat.setStatusNavn(rs.getString("status_navn"));
+                stat.setStatusKode(rs.getString("status_kode"));
+                status.add(stat);
             }
+            return status;
         } catch (Exception e) {
-            System.err.println("Error retrieving all statuses: " + e.getMessage());
+            throw new RuntimeException(e);
         }
-
-        return statusList;
     }
 
     @Override

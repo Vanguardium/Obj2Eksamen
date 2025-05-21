@@ -17,15 +17,42 @@ import java.util.List;
 public class Sakdao implements Dao<Sak> {
     Connection connection;
     Statusdao statusdao;
+    Kategoridao kategoridao;
 
-    public Sakdao(Connection connection, Statusdao statusdao) {
+    public Sakdao(Connection connection, Statusdao statusdao, Kategoridao kategoridao) {
         this.connection = connection;
         this.statusdao = statusdao;
+        this.kategoridao = kategoridao;
     }
 
     @Override
-    public void add(Sak sak) {
-
+    public int add(Sak sak) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("INSERT INTO saker (tittel, beskrivelse, prioritet, kategori_id, status_id, reporter, mottaker, opprettet, oppdatert, utviklerkommentar, tester_tilbakemelding) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)", java.sql.Statement.RETURN_GENERATED_KEYS);
+            statement.setString(1, sak.getTittel());
+            statement.setString(2, sak.getBeskrivelse());
+            statement.setString(3, sak.getPrioritet().toString());
+            statement.setInt(4, sak.getKategoriId());
+            statement.setInt(5, sak.getStatusId());
+            statement.setString(6, sak.getReporter());
+            statement.setString(7, sak.getMotaker());
+            statement.setTimestamp(8, java.sql.Timestamp.valueOf(sak.getOpprettet()));
+            if (sak.getOppdatert() != null) {
+                statement.setTimestamp(9, java.sql.Timestamp.valueOf(sak.getOppdatert()));
+            } else {
+                statement.setNull(9, java.sql.Types.TIMESTAMP);
+            }
+            statement.setString(10, sak.getUtviklerkommentar());
+            statement.setString(11, sak.getTesterTilbakemelding());
+            statement.executeUpdate();
+            ResultSet rs = statement.getGeneratedKeys();
+            if(rs.next()){
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return -1;
     }
 
     @Override
@@ -70,63 +97,42 @@ public class Sakdao implements Dao<Sak> {
     * Den virker ved å slå sammen sql-spørringene med StringBuilder og Stringbuilder.append*/
     public List<Sak> getMedSøkeParams(SøkeParams søkeParams) {
         try {
-            BrukerDao brukerDao = new BrukerDao(connection);
-            List<Bruker> allebrukere = brukerDao.getAll();
-
-            Bruker innloggetBruker = null;
-            for (Bruker b : allebrukere) {
-                if (b.getBrukernavn().equals(søkeParams.getBrukernavn())) {
-                    innloggetBruker = b;
-                    break;
-                }
-            }
 
             StringBuilder stringBuilder = new StringBuilder();
             List<Object> params = new ArrayList<>();
-
-            if (innloggetBruker == null) {
-                stringBuilder = new StringBuilder("SELECT * FROM saker WHERE 1=1");
-            }else{
-                Bruker.Rolle rolle;
-            try {
-                rolle = Bruker.Rolle.valueOf(innloggetBruker.getRolle());
-            } catch (IllegalArgumentException e) {
-                return getAll();
-            }
-
             stringBuilder.append("SELECT * FROM saker WHERE ");
 
             //bruker Sjekk, hvilken rolle har brukeren?
-            if (rolle == Bruker.Rolle.UTVIKLER) {
-                stringBuilder.append("mottaker = ?");
-                params.add(innloggetBruker.getBrukernavn());
-            } else if (rolle == Bruker.Rolle.TESTER) {
-                stringBuilder.append("(status_id = (SELECT status_id FROM status WHERE status_kode = 'FIXED') OR reporter = ?)");
-                params.add(innloggetBruker.getBrukernavn());
-            } else { // LEDER
-                stringBuilder.append("(mottaker IS NULL OR status_id IN (SELECT status_id FROM status WHERE status_kode IN ('TEST_FAILED', 'RESOLVED')))");
+            if (søkeParams.getMottaker() != null && !søkeParams.getMottaker().isEmpty()) {
+                stringBuilder.append("mottaker LIKE ? AND ");
+                params.add("%" + søkeParams.getMottaker() + "%");
+            }
+
+            if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
+                stringBuilder.append("reporter LIKE ? AND ");
+                params.add("%" + søkeParams.getReporter() + "%");
             }
 
             //prioritet filtrering
             List<Sak.Prioritet> prioriteter = søkeParams.getPriotriteter();
             if (prioriteter != null && !prioriteter.isEmpty()) {
-                stringBuilder.append(" AND prioritet IN (");
+                stringBuilder.append("prioritet IN (");
                 for (int i = 0; i < prioriteter.size(); i++) {
                     stringBuilder.append(i > 0 ? ", ?" : "?");
                     params.add(prioriteter.get(i).toString());
                 }
-                stringBuilder.append(")");
+                stringBuilder.append(") AND ");
             }
 
             //Kategori filtrering
             List<Integer> kategorier = søkeParams.getKategorier();
             if(kategorier != null && !kategorier.isEmpty()){
-                stringBuilder.append(" AND kategorier_id IN (");
+                stringBuilder.append("kategori_id IN (");
                 for (int i=0; i < kategorier.size(); i++){
                     stringBuilder.append(i> 0 ? ", ?" : "?");
                     params.add(kategorier.get(i));
                 }
-                stringBuilder.append(")");
+                stringBuilder.append(") AND ");
             }
 
             //Status filtrering
@@ -141,30 +147,29 @@ public class Sakdao implements Dao<Sak> {
                 statuser = null;
             }
             if(statuser != null && !statuser.isEmpty()){
-                stringBuilder.append(" AND status_id IN (");
+                stringBuilder.append("status_id IN (");
                 for (int i=0; i < statuser.size(); i++){
                     stringBuilder.append(i> 0 ? ", ?" : "?");
                     params.add(statuser.get(i));
                 }
-                stringBuilder.append(")");
+                stringBuilder.append(") AND ");
             }
 
-            //reporter
-            if (søkeParams.getReporter() != null && !søkeParams.getReporter().isEmpty()) {
-                stringBuilder.append(" AND reporter LIKE ?");
-                params.add("%" + søkeParams.getReporter() + "%");
+            if(søkeParams.getOpprettetStart() != null){
+                stringBuilder.append("opprettet >= ? AND opprettet <= ? AND ");
+                params.add(søkeParams.getOpprettetStart());
+                params.add(søkeParams.getOpprettetSlutt());
+            }
+            if(søkeParams.getOppdatertStart() != null){
+                stringBuilder.append("oppdatert >= ? AND oppdatert <= ? AND ");
+                params.add(søkeParams.getOppdatertStart());
+                params.add(søkeParams.getOppdatertSlutt());
             }
 
-
-            if(søkeParams.getOpprettet() != null){
-                stringBuilder.append(" AND opprettet >= ?");}
-                params.add(søkeParams.getOpprettet());
+            //Fjerner siste AND
+            if (stringBuilder.toString().endsWith(" AND ")) {
+                stringBuilder.setLength(stringBuilder.length() - 5);
             }
-            if(søkeParams.getOppdatert() != null){
-                stringBuilder.append(" AND oppdatert <= ?");
-                params.add(søkeParams.getOppdatert());
-            }
-
             return executeQuery(stringBuilder.toString(), params);
 
         } catch (Exception e) {
@@ -201,17 +206,81 @@ public class Sakdao implements Dao<Sak> {
 
     }
 
+    public void updateUtviklerkommentar(int sakId, String utviklerkommentar) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET utviklerkommentar = ? WHERE saks_id = ?");
+            statement.setString(1, utviklerkommentar);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateTesterTilbakemelding(int sakId, String testerTilbakemelding) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET tester_tilbakemelding = ? WHERE saks_id = ?");
+            statement.setString(1, testerTilbakemelding);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateStatusId(int sakId, int statusId) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET status_id = ? WHERE saks_id = ?");
+            statement.setInt(1, statusId);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateMottaker (int sakId, String mottaker) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET mottaker = ? WHERE saks_id = ?");
+            statement.setString(1, mottaker);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateRepporter (int sakId, String reporter) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET reporter = ? WHERE saks_id = ?");
+            statement.setString(1, reporter);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void tildelSakTilUtvikler(int sakId, String utvikler) {
+        updateMottaker(sakId, utvikler);
+        updateStatusId(sakId, 2);
+    }
+
     private Sak mapSak(ResultSet rs) throws SQLException {
         Sak sak = new Sak();
         sak.setId(rs.getInt("saks_id"));
         sak.setTittel(rs.getString("tittel"));
         sak.setBeskrivelse(rs.getString("beskrivelse"));
         sak.setPrioritet(Sak.Prioritet.valueOf(rs.getString("prioritet")));
-        sak.setKategoriId(rs.getInt("kategori_id"));
+        int kategoriId = rs.getInt("kategori_id");
+        if(kategoriId != 0) {
+            sak.setKategori(kategoridao.get(kategoriId));
+            sak.setKategoriId(kategoriId);
+        }
         int statusId = rs.getInt("status_id");
-        sak.setStatusId(statusId);
         if(statusId != 0) {
             sak.setStatus(statusdao.get(statusId));
+            sak.setStatusId(statusId);
         }
         sak.setReporter(rs.getString("reporter"));
         sak.setMotaker(rs.getString("mottaker"));

@@ -26,12 +26,6 @@ public class Sak implements Serializable {
     public Sak() {
     }
 
-    public enum Prioritet {
-        HØY,
-        MIDDELS,
-        LAV
-    }
-
     public Sak(int sakId, String tittel, String beskrivelse, Prioritet prioritet, int kategoriId, int statusId,
             String reporter, String motaker, LocalDateTime opprettet, LocalDateTime oppdatert,
             String utviklerkommentar, String testerTilbakemelding) {
@@ -47,6 +41,12 @@ public class Sak implements Serializable {
         setOppdatert(oppdatert);
         setUtviklerkommentar(utviklerkommentar);
         setTesterTilbakemelding(testerTilbakemelding);
+    }
+
+    public enum Prioritet implements Serializable {
+        HØY,
+        MIDDELS,
+        LAV
     }
 
     //getters og setters
@@ -144,6 +144,7 @@ public class Sak implements Serializable {
                 ", beskrivelse='" + beskrivelse + '\'' +
                 ", prioritet=" + prioritet +
                 ", kategoriId=" + kategoriId +
+                ", kategori='" + kategori + '\'' +
                 ", statusId=" + statusId +
                 ", status=" + status +
                 ", reporter='" + reporter + '\'' +

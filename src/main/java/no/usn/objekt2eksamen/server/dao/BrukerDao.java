@@ -17,8 +17,8 @@ public class BrukerDao implements Dao<Bruker> {
     }
 
     @Override
-    public void add(Bruker bruker) {
-
+    public int add(Bruker bruker) {
+        return -1;
     }
 
     @Override
@@ -50,6 +50,8 @@ public class BrukerDao implements Dao<Bruker> {
         }
         return null;
     }
+
+
 
     @Override
     public List<Bruker> getAll() {

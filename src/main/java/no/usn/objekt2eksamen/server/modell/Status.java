@@ -40,6 +40,10 @@ public class Status implements Serializable {
 
     @Override
     public String toString() {
-        return statusNavn;
+        return "Status{" +
+                "statusId=" + statusId +
+                ", statusNavn='" + statusNavn + '\'' +
+                ", statusKode='" + statusKode + '\'' +
+                '}';
     }
 }
