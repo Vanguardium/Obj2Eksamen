@@ -31,6 +31,10 @@ public class Klient {
         this.PORT = port;
     }
 
+    public boolean erÅpen() {
+        return socket != null && !socket.isClosed();
+    }
+
     public boolean kobleOpp() {
         try {
             System.out.println("Kobler til tjener på " + VERT + ":" + PORT + "...");

@@ -1,5 +1,6 @@
 package no.usn.objekt2eksamen.controller;
 
+import com.sun.tools.javac.Main;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -28,34 +29,17 @@ public class MainController implements Initializable {
     private HBox navigationButtonsBox;
     
     private Klient klient; // Using Klient instance
+
+    public MainController(Klient klient) {
+        this.klient = klient;
+    }
     
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        if (initializeServerConnection()) {
+        if (klient.erÅpen()) {
             setupNavigationButtons();
         } else {
             displayConnectionError();
-        }
-    }
-    
-    /**
-     * Initialize connection to server using Klient from MainApplication
-     * @return true if connection was successful, false otherwise
-     */
-    private boolean initializeServerConnection() {
-        try {
-            // Use the shared client instance from MainApplication
-            klient = MainApplication.getKlient();
-            
-            if (klient == null) {
-                System.err.println("Failed to get Klient instance from MainApplication");
-                return false;
-            }
-            
-            return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
         }
     }
     
