@@ -14,8 +14,16 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
-
-public class Main {
+/*
+ * MainDaoTester.java
+ *
+ * Testklasse for å teste DAO-ene i prosjektet.
+ * burde egentlig vært unit tester, men det er for mye som må gjøres.
+ *
+ * @author [Sondre]
+ * @version 1.0
+ */
+public class MainDaoTester {
     // TODO: Exception handling
     public static void main(String[] args) throws SQLException {
         Connection connection = DbUtil.getConnection();
