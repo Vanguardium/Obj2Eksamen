@@ -2,6 +2,7 @@ module com.example.objekt2eksamentest {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires jdk.httpserver;
     //requires rt;
 
     opens no.usn.objekt2eksamen.controller to javafx.fxml;

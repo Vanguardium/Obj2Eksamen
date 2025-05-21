@@ -1,9 +1,10 @@
 package no.usn.objekt2eksamen.server.modell;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class SøkeParams {
+public class SøkeParams implements Serializable {
 
     private List<Sak.Prioritet> priotriteter;
     private String reporter;

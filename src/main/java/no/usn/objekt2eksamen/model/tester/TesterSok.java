@@ -22,12 +22,12 @@ import java.util.List;
 public class TesterSok implements SideBehandler {
     private Parent view;
     private ServerKlient serverKlient;
-    
+
     public TesterSok() {
         initializeServerConnection();
         initializeView();
     }
-    
+
     // Connect to server using ServerKlient instead of database
     private void initializeServerConnection() {
         try {
@@ -40,7 +40,7 @@ public class TesterSok implements SideBehandler {
             System.err.println("Could not connect to server: " + e.getMessage());
         }
     }
-    
+
     // Initialize view for search functionality
     private void initializeView() {
         try {
@@ -49,17 +49,17 @@ public class TesterSok implements SideBehandler {
             if (getClass().getResource(fxmlPath) == null) {
                 throw new IOException("FXML file not found: " + fxmlPath);
             }
-            
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             view = loader.load();
-            
+
             TesterSokController controller = loader.getController();
             if (controller != null) {
                 controller.setModel(this);
             } else {
                 throw new IOException("No controller was found in the FXML file");
             }
-            
+
         } catch (IOException e) {
             e.printStackTrace();
             BorderPane fallbackView = new BorderPane();
@@ -68,7 +68,7 @@ public class TesterSok implements SideBehandler {
             view = fallbackView;
         }
     }
-    
+
     // Get statuses from server instead of database
     public List<Status> getStatuses() {
         try {
@@ -80,7 +80,7 @@ public class TesterSok implements SideBehandler {
         }
         return new ArrayList<>();
     }
-    
+
     // Get categories from server instead of database
     public List<Kategori> getKategorier() {
         try {
@@ -92,7 +92,7 @@ public class TesterSok implements SideBehandler {
         }
         return new ArrayList<>();
     }
-    
+
     // Get priorities from server instead of database
     public List<String> getPrioriteter() {
         try {
@@ -102,7 +102,7 @@ public class TesterSok implements SideBehandler {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        
+
         // Default values if server fails
         List<String> defaultPrioriteter = new ArrayList<>();
         defaultPrioriteter.add("HØY");
@@ -110,52 +110,55 @@ public class TesterSok implements SideBehandler {
         defaultPrioriteter.add("LAV");
         return defaultPrioriteter;
     }
-    
+
     // Search cases with criteria using server
     public List<Sak> searchSaker(String reporter, Status status,
-                           Kategori kategori, String prioritet,
-                           LocalDate fromDate, LocalDate toDate) {
-        
+                                 Kategori kategori, String prioritet,
+                                 LocalDate fromDate, LocalDate toDate) {
+
         if (serverKlient == null || !serverKlient.isConnected()) {
             return new ArrayList<>();
         }
-        
+
         try {
             // Convert dates to LocalDateTime for the search
-            LocalDateTime fromDateTime = fromDate != null ? 
-                LocalDateTime.of(fromDate, LocalTime.MIDNIGHT) : null;
-            
-            LocalDateTime toDateTime = toDate != null ? 
-                LocalDateTime.of(toDate, LocalTime.MAX) : null;
-                
+            LocalDateTime fromDateTime = fromDate != null ?
+                    LocalDateTime.of(fromDate, LocalTime.MIDNIGHT) : null;
+
+            LocalDateTime toDateTime = toDate != null ?
+                    LocalDateTime.of(toDate, LocalTime.MAX) : null;
+
             // Create search parameters object
             SøkeParams params = new SøkeParams(
-                prioritet,              // Priority as string
-                reporter,               // Reporter name
-                status,                 // Status object
-                kategori,               // Category object
-                fromDateTime,           // From date
-                toDateTime              // To date
+                    List.of(Sak.Prioritet.valueOf(prioritet)),     //TODO: bruk enum         // Priority as string
+                    reporter,
+                    null,// Reporter name
+                    List.of(kategori.getKategoriId()),               // Category object
+                    List.of(status.getStatusId()),                 // Status object
+                    fromDateTime,           // From date
+                    toDateTime,
+                    fromDateTime,              //TODO: skill mellom opprettet og oppdatert
+                    toDateTime
             );
-            
+
             // Use ServerKlient to perform the search
             return serverKlient.searchSaker(params);
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             return new ArrayList<>();
         }
     }
-    
+
     public List<Sak> searchSaker(String searchTerm) {
         return searchSaker(searchTerm, null, null, null, null, null);
     }
-    
+
     @Override
     public Parent getView() {
         return view;
     }
-    
+
     public void close() {
         // No need to close connection - that's handled by ServerKlient
     }

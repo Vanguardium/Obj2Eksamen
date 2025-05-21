@@ -4,7 +4,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.usn.objekt2eksamen.server.kommunikasjon.SakServer;
+
 
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
@@ -36,7 +36,7 @@ public class MainApplication extends Application {
         serverExecutor.submit(() -> {
             try {
                 System.out.println("Starting server...");
-                SakServer.main(new String[]{});
+                //SakServer.main(new String[]{});
             } catch (Exception e) {
                 e.printStackTrace();
                 System.err.println("Failed to start server: " + e.getMessage());
