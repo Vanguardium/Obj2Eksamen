@@ -15,6 +15,7 @@ import javafx.stage.Stage;
 import no.usn.objekt2eksamen.server.modell.Kategori;
 import no.usn.objekt2eksamen.server.modell.Sak;
 import no.usn.objekt2eksamen.server.modell.Status;
+import no.usn.objekt2eksamen.server.modell.Prioritet;
 import no.usn.objekt2eksamen.model.tester.TesterSok;
 
 import java.io.IOException;
@@ -191,7 +192,19 @@ public class TesterSokController implements Initializable {
         String reporter = reporterField.getText();
         Status selectedStatus = statusComboBox.getValue();
         Kategori selectedKategori = kategoriComboBox.getValue();
-        String selectedPrioritet = prioritetComboBox.getValue(); // Now a String instead of Prioritet
+        
+        // FIXED: Convert prioritet string to Prioritet enum if not null
+        Prioritet selectedPrioritet = null;
+        String prioritetStr = prioritetComboBox.getValue();
+        if (prioritetStr != null) {
+            try {
+                selectedPrioritet = Prioritet.valueOf(prioritetStr);
+            } catch (IllegalArgumentException e) {
+                // Handle invalid priority string
+                System.err.println("Invalid priority: " + prioritetStr);
+            }
+        }
+        
         LocalDate fromDate = fromDatePicker.getValue();
         LocalDate toDate = toDatePicker.getValue();
         
@@ -219,8 +232,13 @@ public class TesterSokController implements Initializable {
         resultLabel.setText("Velg søkekriterier og trykk på 'Søk'");
     }
     
+    // In TesterSokController class - Make sure your updateTableWithResults method is safe
     private void updateTableWithResults(List<Sak> results) {
+        // Create a new ObservableList from the results
         sakData = FXCollections.observableArrayList(results);
+        
+        // Clear any existing items and set the new data
+        sakTable.getItems().clear();
         sakTable.setItems(sakData);
         
         if (results.isEmpty()) {

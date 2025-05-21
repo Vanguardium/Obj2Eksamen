@@ -5,6 +5,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import no.usn.objekt2eksamen.server.modell.Kategori;
+import no.usn.objekt2eksamen.server.modell.Prioritet;
 import no.usn.objekt2eksamen.server.modell.Sak;
 import no.usn.objekt2eksamen.server.modell.Status;
 import no.usn.objekt2eksamen.server.modell.SøkeParams;
@@ -93,27 +94,20 @@ public class TesterSok implements SideBehandler {
         return new ArrayList<>();
     }
     
-    // Get priorities from server instead of database
+    // Update this method to return strings of priority values
+    // Return all enum values as strings for the ComboBox
     public List<String> getPrioriteter() {
-        try {
-            if (serverKlient != null && serverKlient.isConnected()) {
-                return serverKlient.getPrioriteter();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        List<String> prioritetStrings = new ArrayList<>();
+        for (Prioritet p : Prioritet.values()) {
+            prioritetStrings.add(p.name());
         }
-        
-        // Default values if server fails
-        List<String> defaultPrioriteter = new ArrayList<>();
-        defaultPrioriteter.add("HØY");
-        defaultPrioriteter.add("MEDIUM");
-        defaultPrioriteter.add("LAV");
-        return defaultPrioriteter;
+        return prioritetStrings;
     }
     
     // Search cases with criteria using server
+    // Update your search method to handle Prioritet objects
     public List<Sak> searchSaker(String reporter, Status status,
-                           Kategori kategori, String prioritet,
+                           Kategori kategori, String prioritetStr,
                            LocalDate fromDate, LocalDate toDate) {
         
         if (serverKlient == null || !serverKlient.isConnected()) {
@@ -121,6 +115,17 @@ public class TesterSok implements SideBehandler {
         }
         
         try {
+            // Convert String to Prioritet enum if needed
+            Prioritet prioritet = null;
+            if (prioritetStr != null && !prioritetStr.isEmpty()) {
+                try {
+                    prioritet = Prioritet.valueOf(prioritetStr);
+                } catch (IllegalArgumentException e) {
+                    System.err.println("Invalid priority value: " + prioritetStr);
+                    // Continue with null prioritet
+                }
+            }
+            
             // Convert dates to LocalDateTime for the search
             LocalDateTime fromDateTime = fromDate != null ? 
                 LocalDateTime.of(fromDate, LocalTime.MIDNIGHT) : null;
@@ -130,7 +135,7 @@ public class TesterSok implements SideBehandler {
                 
             // Create search parameters object
             SøkeParams params = new SøkeParams(
-                prioritet,              // Priority as string
+                prioritet,              // Now correctly passing Prioritet object
                 reporter,               // Reporter name
                 status,                 // Status object
                 kategori,               // Category object
