@@ -36,6 +36,10 @@ public class Status {
 
     @Override
     public String toString() {
-        return statusNavn;
+        return "Status{" +
+                "statusId=" + statusId +
+                ", statusNavn='" + statusNavn + '\'' +
+                ", statusKode='" + statusKode + '\'' +
+                '}';
     }
 }

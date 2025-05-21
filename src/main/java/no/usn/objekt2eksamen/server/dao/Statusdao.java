@@ -47,23 +47,22 @@ public class Statusdao implements Dao<Status> {
 
     @Override
     public List<Status> getAll() {
-//        try{
-//            PreparedStatement statement = connection.prepareStatement("SELECT * FROM status");
-//            statement.setString(1, String.valueOf(id));
-//            ResultSet rs = statement.executeQuery();
-//
-//            if(rs.next()){
-//                Status status = new Status();
-//                status.setStatusId(rs.getInt("status_id"));
-//                status.setStatusNavn(rs.getString("status_navn"));
-//                status.setStatusKode(rs.getString("status_kode"));
-//                return status;
-//            }
-//        }catch(Exception e){
-//            e.printStackTrace();
-//        }
+        try{
+            PreparedStatement statement = connection.prepareStatement("SELECT * FROM status");
+            ResultSet rs = statement.executeQuery();
+            List<Status> status = new java.util.ArrayList<>();
 
-        return List.of();
+            while(rs.next()){
+                Status stat = new Status();
+                stat.setStatusId(rs.getInt("status_id"));
+                stat.setStatusNavn(rs.getString("status_navn"));
+                stat.setStatusKode(rs.getString("status_kode"));
+                status.add(stat);
+            }
+            return status;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

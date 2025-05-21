@@ -252,7 +252,10 @@ public class Sakdao implements Dao<Sak> {
         }
     }
 
-    //TODO: asigne nye utvikler, tildel misslykkede saker...
+    public void tildelSakTilUtvikler(int sakId, String utvikler) {
+        updateMottaker(sakId, utvikler);
+        updateStatusId(sakId, 2);
+    }
 
     private Sak mapSak(ResultSet rs) throws SQLException {
         Sak sak = new Sak();

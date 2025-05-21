@@ -15,7 +15,6 @@ public class SøkeParams {
     private LocalDateTime oppdatertStart;
     private LocalDateTime oppdatertSlutt;
 
-
     public SøkeParams() {
     }
 

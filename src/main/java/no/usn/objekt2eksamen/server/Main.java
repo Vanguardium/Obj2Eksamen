@@ -70,6 +70,7 @@ public class Main {
 
         sakDao.updateRepporter(3, "tester2");
 
+
         System.out.println(bruker);
         System.out.println(sak);
         System.out.println(status);
@@ -79,6 +80,7 @@ public class Main {
         System.out.println("-----------------");
         //System.out.println(sakDao.get(nySakId));
         System.out.println(sakDao.get(3));
+        System.out.println(statusDao.getAll());
 
 
         connection.close();
