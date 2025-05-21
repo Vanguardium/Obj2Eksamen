@@ -197,6 +197,28 @@ public class Sakdao implements Dao<Sak> {
 
     }
 
+    public void updateUtviklerkommentar(int sakId, String utviklerkommentar) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET utviklerkommentar = ? WHERE saks_id = ?");
+            statement.setString(1, utviklerkommentar);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateTesterTilbakemelding(int sakId, String testerTilbakemelding) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET tester_tilbakemelding = ? WHERE saks_id = ?");
+            statement.setString(1, testerTilbakemelding);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     public void updateStatusId(int sakId, int statusId) {
         try {
             PreparedStatement statement = connection.prepareStatement("UPDATE saker SET status_id = ? WHERE saks_id = ?");
@@ -208,7 +230,7 @@ public class Sakdao implements Dao<Sak> {
         }
     }
 
-    //TODO: oppdatere utviklerkommentar og tester tilbakemelding, Registrere ny sak, asigne nye utvikler, tildel misslykkede saker...
+    //TODO: asigne nye utvikler, tildel misslykkede saker...
 
     private Sak mapSak(ResultSet rs) throws SQLException {
         Sak sak = new Sak();

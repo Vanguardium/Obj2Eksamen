@@ -46,23 +46,26 @@ public class Main {
         );
         List<Sak> sakerMedSøkeParams = sakDao.getMedSøkeParams(søkeParams);
 
-        Sak nySak = new Sak(
-                -1,
-                "Test-tittel",
-                "Test-beskrivelse",
-                Sak.Prioritet.HØY,
-                1,
-                1,
-                "tester",
-                "utvikler",
-                LocalDateTime.now(),
-                null,
-                null,
-                null);
+//        Sak nySak = new Sak(
+//                -1,
+//                "Test-tittel",
+//                "Test-beskrivelse",
+//                Sak.Prioritet.HØY,
+//                1,
+//                1,
+//                "tester",
+//                "utvikler",
+//                LocalDateTime.now(),
+//                null,
+//                null,
+//                null);
+//
+//        int nySakId = sakDao.add(nySak);
 
-        int nySakId = sakDao.add(nySak);
+        sakDao.updateUtviklerkommentar(6,"Testkommentar");
+        sakDao.updateUtviklerkommentar(6,"Testkommentar 2");
 
-
+        sakDao.updateTesterTilbakemelding(6,"Testkommentar");
 
         System.out.println(bruker);
         System.out.println(sak);
@@ -71,7 +74,8 @@ public class Main {
         System.out.println("-----------------");
         sakerMedSøkeParams.forEach(System.out::println);
         System.out.println("-----------------");
-        System.out.println(sakDao.get(nySakId));
+        //System.out.println(sakDao.get(nySakId));
+        System.out.println(sakDao.get(6));
 
 
         connection.close();
