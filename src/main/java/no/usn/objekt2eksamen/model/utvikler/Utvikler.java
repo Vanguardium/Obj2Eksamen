@@ -8,7 +8,9 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import no.usn.objekt2eksamen.common.modell.Bruker;
 import no.usn.objekt2eksamen.common.modell.Sak;
 import no.usn.objekt2eksamen.common.modell.Status;
 import no.usn.objekt2eksamen.common.modell.SøkeParams;
@@ -16,7 +18,9 @@ import no.usn.objekt2eksamen.frontend.ApplicationContext;
 import no.usn.objekt2eksamen.frontend.socket.Klient;
 import no.usn.objekt2eksamen.model.SideBehandler;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javafx.stage.Stage;
 import javafx.fxml.FXMLLoader;
@@ -30,12 +34,14 @@ public class Utvikler implements SideBehandler {
     private Klient klient;
     private String currentUsername;
     private List<Status> statusList;
+    private List<String> utviklere = new ArrayList<>();
 
     public Utvikler() {
         this.klient = ApplicationContext.getInstance().getService(Klient.class);
-        // Har bare satt default til utvikler, den justerer hvis det er en annen bruker i forhold til hva de ser
-        this.currentUsername = "utvikler";
         loadStatuses();
+        loadUtviklere();
+
+        this.currentUsername = utviklere.isEmpty() ? "utvikler" : utviklere.get(0);
     }
 
     private void loadStatuses() {
@@ -44,6 +50,29 @@ public class Utvikler implements SideBehandler {
         } catch (Exception e) {
             e.printStackTrace();
             showAlert("Feil ved henting av statuser: " + e.getMessage());
+        }
+    }
+
+    private void loadUtviklere() {
+        try {
+            List<Bruker> brukere = klient.hentBruker();
+            if (brukere != null && !brukere.isEmpty()) {
+                // FIlter for å hente utviklere
+                utviklere = brukere.stream()
+                        .filter(bruker -> "UTVIKLER".equalsIgnoreCase(bruker.getRolle()))
+                        .map(Bruker::getBrukernavn)
+                        .collect(Collectors.toList());
+
+                if (utviklere.isEmpty()) {
+                    utviklere.add("utvikler");
+                }
+            } else {
+                utviklere.add("utvikler");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert("Feil ved henting av utviklere: " + e.getMessage());
+            utviklere.add("utvikler");
         }
     }
 
@@ -65,7 +94,7 @@ public class Utvikler implements SideBehandler {
         mainPane.setTop(topPanel);
         mainPane.setCenter(caseTable);
 
-        loadAssignedCases();
+        lastInnSaker();
 
         return mainPane;
     }
@@ -119,12 +148,12 @@ public class Utvikler implements SideBehandler {
                 {
                     startBtn.setOnAction(event -> {
                         Sak sak = getTableView().getItems().get(getIndex());
-                        updateCaseStatus(sak, 3); // 3 is "Pågår" status ID
+                        updateCaseStatus(sak, 3);
                     });
 
                     fixedBtn.setOnAction(event -> {
                         Sak sak = getTableView().getItems().get(getIndex());
-                        updateCaseStatus(sak, 4); // 4 is "Rettet" status ID 
+                        updateCaseStatus(sak, 4);
                     });
 
                     pane.setPadding(new Insets(3));
@@ -154,18 +183,41 @@ public class Utvikler implements SideBehandler {
 
     private HBox createButtonPanel() {
         HBox buttonPanel = new HBox(10);
+        buttonPanel.setPadding(new Insets(5));
 
+        HBox leftButtons = new HBox(10);
         Button refreshBtn = new Button("Oppdater");
-        refreshBtn.setOnAction(e -> loadAssignedCases());
+        refreshBtn.setOnAction(e -> lastInnSaker());
 
         Button backBtn = new Button("Tilbake");
         backBtn.setOnAction(e -> goBack());
 
-        buttonPanel.getChildren().addAll(refreshBtn, backBtn);
+        leftButtons.getChildren().addAll(refreshBtn, backBtn);
+
+        //Brukernavn velger
+        HBox rightControls = new HBox(10);
+        rightControls.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+
+        Label userLabel = new Label("Velg utvikler:");
+        ComboBox<String> userSelector = new ComboBox<>();
+        userSelector.setItems(FXCollections.observableArrayList(utviklere));
+        userSelector.setValue(currentUsername);
+
+        userSelector.setOnAction(event -> {
+            currentUsername = userSelector.getValue();
+            lastInnSaker();
+        });
+
+        rightControls.getChildren().addAll(userLabel, userSelector);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+
+        buttonPanel.getChildren().addAll(leftButtons, spacer, rightControls);
         return buttonPanel;
     }
 
-    private void loadAssignedCases() {
+    private void lastInnSaker() {
         try {
             SøkeParams søkeparams = new SøkeParams();
             søkeparams.setMottaker(currentUsername);
