@@ -2,9 +2,8 @@
 //Sondre
 package no.usn.objekt2eksamen.server.dao;
 
-import no.usn.objekt2eksamen.server.modell.Bruker;
-import no.usn.objekt2eksamen.server.modell.Sak;
-import no.usn.objekt2eksamen.server.modell.SøkeParams;
+import no.usn.objekt2eksamen.common.modell.Sak;
+import no.usn.objekt2eksamen.common.modell.SøkeParams;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

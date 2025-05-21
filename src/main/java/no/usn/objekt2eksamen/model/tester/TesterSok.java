@@ -149,7 +149,7 @@ public class TesterSok implements SideBehandler, KlientAware {
             searchParams.put("toDate", toDateTime);
 
             // Use Klient's search method
-            return new ArrayList<Object>(klient.søkSaker((no.usn.objekt2eksamen.server.modell.SøkeParams) createSearchParams(searchParams)));
+            return new ArrayList<Object>(klient.søkSaker((no.usn.objekt2eksamen.common.modell.SøkeParams) createSearchParams(searchParams)));
         } catch (Exception e) {
             e.printStackTrace();
             return new ArrayList<>();
@@ -159,7 +159,7 @@ public class TesterSok implements SideBehandler, KlientAware {
     // Create a SøkeParams object using reflection to avoid direct class reference
     private Object createSearchParams(Map<String, Object> params) throws Exception {
         // Create a generic object for search parameters
-        Object searchParams = Class.forName("no.usn.objekt2eksamen.server.modell.SøkeParams")
+        Object searchParams = Class.forName("no.usn.objekt2eksamen.common.modell.SøkeParams")
                                    .getDeclaredConstructor().newInstance();
         
         // Set properties using reflection
@@ -178,7 +178,7 @@ public class TesterSok implements SideBehandler, KlientAware {
         if (params.containsKey("prioritet")) {
             // Create enum value from string
             String prioritet = (String) params.get("prioritet");
-            Class<?> prioritetClass = Class.forName("no.usn.objekt2eksamen.server.modell.Sak$Prioritet");
+            Class<?> prioritetClass = Class.forName("no.usn.objekt2eksamen.common.modell.Sak$Prioritet");
             Object prioritetEnum = Enum.valueOf((Class<Enum>) prioritetClass, prioritet);
             
             List<Object> prioriteter = new ArrayList<>();

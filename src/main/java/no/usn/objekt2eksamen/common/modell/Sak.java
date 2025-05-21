@@ -1,4 +1,4 @@
-package no.usn.objekt2eksamen.server.modell;
+package no.usn.objekt2eksamen.common.modell;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

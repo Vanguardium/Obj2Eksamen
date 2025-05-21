@@ -39,9 +39,6 @@ public class MainApplication extends Application {
             System.err.println("Application error: " + e.getMessage());
             Platform.exit();
         }
-    }
-    
-    private void connectToServer() {
         try {
             // Create new Klient instance (defaults to localhost:8000)
             // For production, you might want to configure this with external settings

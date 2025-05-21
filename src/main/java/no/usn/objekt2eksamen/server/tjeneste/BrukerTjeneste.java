@@ -1,7 +1,7 @@
 package no.usn.objekt2eksamen.server.tjeneste;
 
 import no.usn.objekt2eksamen.server.dao.BrukerDao;
-import no.usn.objekt2eksamen.server.modell.Bruker;
+import no.usn.objekt2eksamen.common.modell.Bruker;
 
 import java.util.List;
 

@@ -2,14 +2,15 @@ package no.usn.objekt2eksamen.server.kommunikasjon;
 
 
 
+import no.usn.objekt2eksamen.common.kommunikasjon.KommandoMelding;
 import no.usn.objekt2eksamen.server.dao.BrukerDao;
 import no.usn.objekt2eksamen.server.dao.Kategoridao;
 import no.usn.objekt2eksamen.server.dao.Sakdao;
 import no.usn.objekt2eksamen.server.dao.Statusdao;
 import no.usn.objekt2eksamen.server.konfigurasjon.DbUtil;
-import no.usn.objekt2eksamen.server.modell.Bruker;
-import no.usn.objekt2eksamen.server.modell.Sak;
-import no.usn.objekt2eksamen.server.modell.SøkeParams;
+import no.usn.objekt2eksamen.common.modell.Bruker;
+import no.usn.objekt2eksamen.common.modell.Sak;
+import no.usn.objekt2eksamen.common.modell.SøkeParams;
 
 import java.io.*;
 import java.net.Socket;

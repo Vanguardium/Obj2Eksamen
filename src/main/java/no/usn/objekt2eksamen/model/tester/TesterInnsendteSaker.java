@@ -5,11 +5,11 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
-import no.usn.objekt2eksamen.server.modell.Sak;
+import no.usn.objekt2eksamen.common.modell.Sak;
 import no.usn.objekt2eksamen.controller.TesterInnsendteSakerController;
 import no.usn.objekt2eksamen.model.SideBehandler;
 import no.usn.objekt2eksamen.frontend.socket.Klient;
-import no.usn.objekt2eksamen.server.kommunikasjon.KommandoMelding;
+import no.usn.objekt2eksamen.common.kommunikasjon.KommandoMelding;
 
 import java.io.IOException;
 import java.util.ArrayList;

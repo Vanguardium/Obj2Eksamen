@@ -1,4 +1,4 @@
-package no.usn.objekt2eksamen.server.kommunikasjon;
+package no.usn.objekt2eksamen.common.kommunikasjon;
 import java.io.Serializable;
 
 public class KommandoMelding implements Serializable {

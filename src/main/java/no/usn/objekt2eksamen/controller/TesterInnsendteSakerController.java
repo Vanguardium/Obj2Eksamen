@@ -13,7 +13,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-import no.usn.objekt2eksamen.server.modell.Sak;
+import no.usn.objekt2eksamen.common.modell.Sak;
 import no.usn.objekt2eksamen.model.tester.TesterInnsendteSaker;
 
 import java.io.IOException;

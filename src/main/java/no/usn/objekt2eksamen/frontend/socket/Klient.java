@@ -1,11 +1,11 @@
 package no.usn.objekt2eksamen.frontend.socket;
 
-import no.usn.objekt2eksamen.server.kommunikasjon.KommandoMelding;
-import no.usn.objekt2eksamen.server.modell.Bruker;
-import no.usn.objekt2eksamen.server.modell.Kategori;
-import no.usn.objekt2eksamen.server.modell.Sak;
-import no.usn.objekt2eksamen.server.modell.Status;
-import no.usn.objekt2eksamen.server.modell.SøkeParams;
+import no.usn.objekt2eksamen.common.kommunikasjon.KommandoMelding;
+import no.usn.objekt2eksamen.common.modell.Bruker;
+import no.usn.objekt2eksamen.common.modell.Kategori;
+import no.usn.objekt2eksamen.common.modell.Sak;
+import no.usn.objekt2eksamen.common.modell.Status;
+import no.usn.objekt2eksamen.common.modell.SøkeParams;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;

@@ -1,6 +1,6 @@
 package no.usn.objekt2eksamen.server.dao;
 
-import no.usn.objekt2eksamen.server.modell.Bruker;
+import no.usn.objekt2eksamen.common.modell.Bruker;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

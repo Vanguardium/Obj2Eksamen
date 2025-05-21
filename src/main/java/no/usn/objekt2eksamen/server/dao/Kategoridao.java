@@ -1,6 +1,6 @@
 package no.usn.objekt2eksamen.server.dao;
 
-import no.usn.objekt2eksamen.server.modell.Kategori;
+import no.usn.objekt2eksamen.common.modell.Kategori;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
