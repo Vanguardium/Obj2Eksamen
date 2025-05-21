@@ -56,7 +56,7 @@ public class TesterInnsendteSakerController implements Initializable {
     
     private void configureTableColumns() {
         // Use the correct property names that match the getter methods in Sak class
-        idColumn.setCellValueFactory(new PropertyValueFactory<>("id")); // Change from "sakId" to "id"
+        idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         tittelColumn.setCellValueFactory(new PropertyValueFactory<>("tittel"));
         beskriveleseColumn.setCellValueFactory(new PropertyValueFactory<>("beskrivelse"));
         

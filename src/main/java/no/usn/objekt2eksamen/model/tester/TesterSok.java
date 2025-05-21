@@ -4,14 +4,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import no.usn.objekt2eksamen.frontend.socket.Klient; // Changed import
+import no.usn.objekt2eksamen.server.kommunikasjon.KommandoMelding; // Add this import
+import no.usn.objekt2eksamen.controller.TesterSokController;
+import no.usn.objekt2eksamen.model.SideBehandler;
 import no.usn.objekt2eksamen.server.modell.Kategori;
-import no.usn.objekt2eksamen.server.modell.Prioritet;
 import no.usn.objekt2eksamen.server.modell.Sak;
 import no.usn.objekt2eksamen.server.modell.Status;
 import no.usn.objekt2eksamen.server.modell.SøkeParams;
-import no.usn.objekt2eksamen.controller.TesterSokController;
-import no.usn.objekt2eksamen.model.SideBehandler;
-import no.usn.objekt2eksamen.kommunikasjon.ServerKlient;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -22,19 +22,19 @@ import java.util.List;
 
 public class TesterSok implements SideBehandler {
     private Parent view;
-    private ServerKlient serverKlient;
+    private Klient klient; // Changed from ServerKlient
 
     public TesterSok() {
         initializeServerConnection();
         initializeView();
     }
 
-    // Connect to server using ServerKlient instead of database
+    // Connect to server using Klient instead of ServerKlient
     private void initializeServerConnection() {
         try {
-            serverKlient = ServerKlient.getInstance();
-            if (!serverKlient.isConnected()) {
-                serverKlient.connectToServer();
+            klient = new Klient(); // Create new instance instead of getting singleton
+            if (!klient.kobleOpp()) { // Use kobleOpp instead of connectToServer
+                throw new IOException("Failed to connect to server");
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -73,8 +73,17 @@ public class TesterSok implements SideBehandler {
     // Get statuses from server instead of database
     public List<Status> getStatuses() {
         try {
-            if (serverKlient != null && serverKlient.isConnected()) {
-                return serverKlient.getStatuses();
+            if (klient != null) {
+                KommandoMelding svar = klient.sendKommando(
+                    KommandoMelding.Kommando.HENT_STATUSER, 
+                    null
+                );
+                
+                if (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+                    @SuppressWarnings("unchecked")
+                    List<Status> statuses = (List<Status>) svar.getPayload();
+                    return statuses;
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -85,8 +94,17 @@ public class TesterSok implements SideBehandler {
     // Get categories from server instead of database
     public List<Kategori> getKategorier() {
         try {
-            if (serverKlient != null && serverKlient.isConnected()) {
-                return serverKlient.getKategorier();
+            if (klient != null) {
+                KommandoMelding svar = klient.sendKommando(
+                    KommandoMelding.Kommando.HENT_KATEGORIER, 
+                    null
+                );
+                
+                if (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+                    @SuppressWarnings("unchecked")
+                    List<Kategori> kategorier = (List<Kategori>) svar.getPayload();
+                    return kategorier;
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -97,8 +115,17 @@ public class TesterSok implements SideBehandler {
     // Get priorities from server instead of database
     public List<String> getPrioriteter() {
         try {
-            if (serverKlient != null && serverKlient.isConnected()) {
-                return serverKlient.getPrioriteter();
+            if (klient != null) {
+                KommandoMelding svar = klient.sendKommando(
+                    KommandoMelding.Kommando.HENT_PRIORITETER, 
+                    null
+                );
+                
+                if (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+                    @SuppressWarnings("unchecked")
+                    List<String> prioriteter = (List<String>) svar.getPayload();
+                    return prioriteter;
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -113,49 +140,52 @@ public class TesterSok implements SideBehandler {
     }
 
     // Search cases with criteria using server
-    // Update your search method to handle Prioritet objects
     public List<Sak> searchSaker(String reporter, Status status,
                                  Kategori kategori, String prioritet,
                                  LocalDate fromDate, LocalDate toDate) {
-
-        if (serverKlient == null || !serverKlient.isConnected()) {
-            return new ArrayList<>();
-        }
-
         try {
-            // Convert String to Prioritet enum if needed
-            Prioritet prioritet = null;
-            if (prioritetStr != null && !prioritetStr.isEmpty()) {
-                try {
-                    prioritet = Prioritet.valueOf(prioritetStr);
-                } catch (IllegalArgumentException e) {
-                    System.err.println("Invalid priority value: " + prioritetStr);
-                    // Continue with null prioritet
-                }
+            SøkeParams params = new SøkeParams();
+            params.setReporter(reporter);
+            
+            if (status != null) {
+                List<Integer> statusIds = new ArrayList<>();
+                statusIds.add(status.getStatusId());
+                params.setStatus(statusIds);
             }
             
-            // Convert dates to LocalDateTime for the search
-            LocalDateTime fromDateTime = fromDate != null ?
-                    LocalDateTime.of(fromDate, LocalTime.MIDNIGHT) : null;
+            if (kategori != null) {
+                List<Integer> kategoriIds = new ArrayList<>();
+                kategoriIds.add(kategori.getKategoriId());
+                params.setKategorier(kategoriIds);
+            }
+            
+            if (prioritet != null && !prioritet.isEmpty()) {
+                List<Sak.Prioritet> prioriteter = new ArrayList<>();
+                prioriteter.add(Sak.Prioritet.valueOf(prioritet));
+                params.setPriotriteter(prioriteter);
+            }
+            
+            LocalDateTime fromDateTime = fromDate != null ? 
+                LocalDateTime.of(fromDate, LocalTime.MIDNIGHT) : null;
+            
+            LocalDateTime toDateTime = toDate != null ? 
+                LocalDateTime.of(toDate, LocalTime.MAX) : null;
+            
+            params.setOpprettetStart(fromDateTime);
+            params.setOpprettetSlutt(toDateTime);
 
-            LocalDateTime toDateTime = toDate != null ?
-                    LocalDateTime.of(toDate, LocalTime.MAX) : null;
-
-            // Create search parameters object
-            SøkeParams params = new SøkeParams(
-                    List.of(Sak.Prioritet.valueOf(prioritet)),     //TODO: bruk enum         // Priority as string
-                    reporter,
-                    null,// Reporter name
-                    List.of(kategori.getKategoriId()),               // Category object
-                    List.of(status.getStatusId()),                 // Status object
-                    fromDateTime,           // From date
-                    toDateTime,
-                    fromDateTime,              //TODO: skill mellom opprettet og oppdatert
-                    toDateTime
+            // Use Klient to perform the search
+            KommandoMelding svar = klient.sendKommando(
+                KommandoMelding.Kommando.SOK_SAKER, 
+                params
             );
-
-            // Use ServerKlient to perform the search
-            return serverKlient.searchSaker(params);
+            
+            if (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
+                @SuppressWarnings("unchecked")
+                List<Sak> saker = (List<Sak>) svar.getPayload();
+                return saker;
+            }
+            return new ArrayList<>();
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -173,6 +203,8 @@ public class TesterSok implements SideBehandler {
     }
 
     public void close() {
-        // No need to close connection - that's handled by ServerKlient
+        if (klient != null) {
+            klient.kobleNed(); // Use kobleNed instead of close
+        }
     }
 }

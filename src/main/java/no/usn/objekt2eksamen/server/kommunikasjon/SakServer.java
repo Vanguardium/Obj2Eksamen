@@ -6,7 +6,7 @@ import java.net.Socket;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-class SakServer {
+public class SakServer {
     private ServerSocket tjenerSocket;
     private final int PORT = 8000;
     private ExecutorService trådPool;

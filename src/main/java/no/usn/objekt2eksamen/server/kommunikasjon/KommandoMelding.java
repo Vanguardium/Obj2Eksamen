@@ -31,6 +31,6 @@ public class KommandoMelding implements Serializable {
     public enum Kommando implements Serializable {
         FEIL,
         SUKSESS,
-        OPPRETT_SAK, HENT_BRUKERE
+        OPPRETT_SAK, HENT_BRUKERE, VELG_BRUKER
     }
 }
