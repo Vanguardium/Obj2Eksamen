@@ -230,6 +230,28 @@ public class Sakdao implements Dao<Sak> {
         }
     }
 
+    public void updateMottaker (int sakId, String mottaker) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET mottaker = ? WHERE saks_id = ?");
+            statement.setString(1, mottaker);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void updateRepporter (int sakId, String reporter) {
+        try {
+            PreparedStatement statement = connection.prepareStatement("UPDATE saker SET reporter = ? WHERE saks_id = ?");
+            statement.setString(1, reporter);
+            statement.setInt(2, sakId);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     //TODO: asigne nye utvikler, tildel misslykkede saker...
 
     private Sak mapSak(ResultSet rs) throws SQLException {

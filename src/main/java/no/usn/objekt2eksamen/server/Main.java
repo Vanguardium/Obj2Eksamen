@@ -62,10 +62,13 @@ public class Main {
 //
 //        int nySakId = sakDao.add(nySak);
 
-        sakDao.updateUtviklerkommentar(6,"Testkommentar");
-        sakDao.updateUtviklerkommentar(6,"Testkommentar 2");
+        sakDao.updateUtviklerkommentar(3,"Testkommentar");
+        sakDao.updateUtviklerkommentar(3,"Testkommentar 2");
 
-        sakDao.updateTesterTilbakemelding(6,"Testkommentar");
+        sakDao.updateTesterTilbakemelding(3,"Testkommentar");
+        sakDao.updateMottaker(3, "utvikler2");
+
+        sakDao.updateRepporter(3, "tester2");
 
         System.out.println(bruker);
         System.out.println(sak);
@@ -75,7 +78,7 @@ public class Main {
         sakerMedSøkeParams.forEach(System.out::println);
         System.out.println("-----------------");
         //System.out.println(sakDao.get(nySakId));
-        System.out.println(sakDao.get(6));
+        System.out.println(sakDao.get(3));
 
 
         connection.close();
