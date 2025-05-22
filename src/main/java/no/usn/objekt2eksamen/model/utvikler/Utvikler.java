@@ -27,6 +27,10 @@ import javafx.fxml.FXMLLoader;
 
 import java.io.IOException;
 
+/**
+ * Implementerer utviklergrenssnittet for sakshåndteringssystemet.
+ * Lar utviklere se og oppdatere sine tildelte saker.
+ */
 public class Utvikler implements SideBehandler {
     private BorderPane mainPane;
     private TableView<Sak> caseTable;
@@ -36,6 +40,10 @@ public class Utvikler implements SideBehandler {
     private List<Status> statusList;
     private List<String> utviklere = new ArrayList<>();
 
+    /**
+     * Konstruktør som initialiserer utviklergrensesnittet.
+     * Henter statuser og utviklere fra server.
+     */
     public Utvikler() {
         this.klient = ApplicationContext.getInstance().getService(Klient.class);
         loadStatuses();
@@ -44,6 +52,9 @@ public class Utvikler implements SideBehandler {
         this.currentUsername = utviklere.isEmpty() ? "utvikler" : utviklere.get(0);
     }
 
+    /**
+     * Laster inn alle tilgjengelige statustyper fra serveren.
+     */
     private void loadStatuses() {
         try {
             this.statusList = klient.hentAlleStatuser();
@@ -53,6 +64,9 @@ public class Utvikler implements SideBehandler {
         }
     }
 
+    /**
+     * Henter liste over utviklere fra serveren.
+     */
     private void loadUtviklere() {
         try {
             List<Bruker> brukere = klient.hentBruker();
@@ -76,6 +90,12 @@ public class Utvikler implements SideBehandler {
         }
     }
 
+    /**
+     * Implementerer getView fra SideBehandler.
+     * Bygger hovedgrensesnittet for utviklersiden.
+     * 
+     * @return JavaFX Parent med hele utviklergrensesnittet
+     */
     @Override
     public Parent getView() {
         mainPane = new BorderPane();
@@ -99,6 +119,9 @@ public class Utvikler implements SideBehandler {
         return mainPane;
     }
 
+    /**
+     * Oppretter tabellen som viser saker.
+     */
     private void createCaseTable() {
         caseTable = new TableView<>();
         caseTable.setPlaceholder(new Label("Ingen saker funnet"));
@@ -148,12 +171,12 @@ public class Utvikler implements SideBehandler {
                 {
                     startBtn.setOnAction(event -> {
                         Sak sak = getTableView().getItems().get(getIndex());
-                        updateCaseStatus(sak, 3);
+                        updateCaseStatus(sak, 3); // Sett til Pågår
                     });
 
                     fixedBtn.setOnAction(event -> {
                         Sak sak = getTableView().getItems().get(getIndex());
-                        updateCaseStatus(sak, 4);
+                        updateCaseStatus(sak, 4); // Sett til Rettet
                     });
 
                     pane.setPadding(new Insets(3));
@@ -181,6 +204,11 @@ public class Utvikler implements SideBehandler {
         caseTable.setItems(caseData);
     }
 
+    /**
+     * Bygger knappepanelet med kontroller for grensesnittet.
+     * 
+     * @return HBox med kontrollknapper
+     */
     private HBox createButtonPanel() {
         HBox buttonPanel = new HBox(10);
         buttonPanel.setPadding(new Insets(5));
@@ -217,6 +245,9 @@ public class Utvikler implements SideBehandler {
         return buttonPanel;
     }
 
+    /**
+     * Laster inn saker tildelt til nåværende utvikler.
+     */
     private void lastInnSaker() {
         try {
             SøkeParams søkeparams = new SøkeParams();
@@ -239,6 +270,12 @@ public class Utvikler implements SideBehandler {
         }
     }
 
+    /**
+     * Oppdaterer status på en sak.
+     * 
+     * @param sak Saken som skal oppdateres
+     * @param statusId Id for ny status
+     */
     private void updateCaseStatus(Sak sak, int statusId) {
         if (sak == null) {
             return;
@@ -298,6 +335,9 @@ public class Utvikler implements SideBehandler {
         }
     }
 
+    /**
+     * Navigerer tilbake til hovedvisningen.
+     */
     private void goBack() {
         try {
 
@@ -313,6 +353,11 @@ public class Utvikler implements SideBehandler {
         }
     }
 
+    /**
+     * Viser informasjonsmelding til brukeren.
+     * 
+     * @param message Melding som skal vises
+     */
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Informasjon");
@@ -321,6 +366,13 @@ public class Utvikler implements SideBehandler {
         alert.showAndWait();
     }
 
+    /**
+     * Viser bekreftelsesdialog og returnerer brukerens valg.
+     * 
+     * @param title Tittel på dialogen
+     * @param message Melding i dialogen
+     * @return true hvis brukeren bekrefter, false ellers
+     */
     private boolean showConfirmation(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle(title);
