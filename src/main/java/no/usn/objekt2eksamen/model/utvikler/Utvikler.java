@@ -3,6 +3,7 @@ package no.usn.objekt2eksamen.model.utvikler;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -10,6 +11,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.GridPane;
 import no.usn.objekt2eksamen.common.modell.Bruker;
 import no.usn.objekt2eksamen.common.modell.Sak;
 import no.usn.objekt2eksamen.common.modell.Status;
@@ -20,6 +22,7 @@ import no.usn.objekt2eksamen.model.SideBehandler;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javafx.stage.Stage;
@@ -158,7 +161,7 @@ public class Utvikler implements SideBehandler {
 
                     fixedBtn.setOnAction(event -> {
                         Sak sak = getTableView().getItems().get(getIndex());
-                        updateCaseStatus(sak, 4); // Sett til Rettet
+                        utviklerKommentarSkriv(sak); // Prompt for comment before setting to Rettet
                     });
 
                     pane.setPadding(new Insets(3));
@@ -342,5 +345,71 @@ public class Utvikler implements SideBehandler {
         alert.getButtonTypes().setAll(jaKnapp, neiKnapp);
 
         return alert.showAndWait().orElse(neiKnapp) == jaKnapp;
+    }
+
+
+    private void utviklerKommentarSkriv(Sak sak) {
+        if (sak == null) {
+            return;
+        }
+
+        if (!currentUsername.equals(sak.getMotaker())) {
+            showAlert("Du kan kun oppdatere saker tildelt til deg.");
+            return;
+        }
+
+        // Dialog for utviklerkommentar
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Utviklerkommentar");
+        dialog.setHeaderText("Skriv en kommentar for sak #" + sak.getId() + " før den settes til Rettet");
+
+        ButtonType okButtonType = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(okButtonType, ButtonType.CANCEL);
+
+        // Setter opp layout for dialog
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 150, 10, 10));
+
+        TextArea commentArea = new TextArea();
+        commentArea.setPrefWidth(400);
+        commentArea.setPrefHeight(200);
+        
+        // Viser tidligere kommentar hvis den finnes
+        if (sak.getUtviklerkommentar() != null && !sak.getUtviklerkommentar().isEmpty()) {
+            commentArea.setText(sak.getUtviklerkommentar());
+        }
+        
+        grid.add(new Label("Kommentar:"), 0, 0);
+        grid.add(commentArea, 1, 0);
+
+        dialog.getDialogPane().setContent(grid);
+
+        Node okButton = dialog.getDialogPane().lookupButton(okButtonType);
+        okButton.setDisable(false);
+
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == okButtonType) {
+                return commentArea.getText();
+            }
+            return null;
+        });
+
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(comment -> {
+            // Oppdaterer utviklerkommentar og setter status til Rettet
+            try {
+                boolean commentSuccess = klient.oppdaterUtviklerkommentar(sak.getId(), comment);
+                if (commentSuccess) {
+                    updateCaseStatus(sak, 4);
+                } else {
+                    showAlert("Kunne ikke oppdatere utviklerkommentaren for sak " + sak.getId());
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                showAlert("Feil ved oppdatering av utviklerkommentar: " + e.getMessage());
+            }
+        });
     }
 }

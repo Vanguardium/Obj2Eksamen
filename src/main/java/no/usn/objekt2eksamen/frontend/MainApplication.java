@@ -26,7 +26,7 @@ public class MainApplication extends Application {
             FXMLLoader mainViewLoader = new FXMLLoader(getClass().getResource(
                     "/no/usn/objekt2eksamen/frontend/view/mainapplication-view.fxml"));
 
-            Scene scene = new Scene(mainViewLoader.load(), 1000, 700);
+            Scene scene = new Scene(mainViewLoader.load(), 1500, 1000);
             vindu.setTitle("Sakshåndtering");
             vindu.setScene(scene);
             vindu.show();
