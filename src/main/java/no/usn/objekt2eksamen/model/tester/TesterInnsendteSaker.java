@@ -17,59 +17,120 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 public class TesterInnsendteSaker implements SideBehandler {
     private Parent view;
     private List<Sak> saker = new ArrayList<>();
+    private List<Sak> alleSaker = new ArrayList<>(); // Store all unfiltered cases for reference
     private Klient klient;
     private TesterInnsendteSakerController controller;
 
-    @FXML
-    public void initialize() {
-        klient = ApplicationContext.getInstance().getService(Klient.class);
-    }
-
     public TesterInnsendteSaker() {
-        // First initialize the view with loading indicator
+        // Get client reference first
+        this.klient = ApplicationContext.getInstance().getService(Klient.class);
+        
+        if (this.klient == null) {
+            System.err.println("ERROR: Klient service is not available");
+        } else {
+            System.out.println("Klient service acquired successfully");
+        }
+        
+        // Initialize the view
         initializeView();
-        // Then connect and load data in background
+        
+        // Then load data in background
         CompletableFuture.runAsync(this::loadSaker);
     }
 
-    
     private void handleConnectionError(String message) {
         System.err.println(message);
         // Don't try to call controller.showError anymore
     }
     
     private void loadSaker() {
-        if (klient == null) return;
+        if (klient == null) {
+            System.err.println("Cannot load cases: Klient is null");
+            handleConnectionError("Klient service unavailable");
+            return;
+        }
+        
+        if (!klient.erÅpen()) {
+            System.err.println("Connection is closed, attempting to reconnect...");
+            try {
+                if (!klient.kobleOpp()) {
+                    handleConnectionError("Could not reconnect to server");
+                    return;
+                }
+            } catch (Exception e) {
+                handleConnectionError("Reconnection failed: " + e.getMessage());
+                return;
+            }
+        }
         
         try {
+            System.out.println("Sending HENT_ALLE_SAKER command...");
+            
             KommandoMelding svar = klient.sendKommando(
                 KommandoMelding.Kommando.HENT_ALLE_SAKER, null);
             
+            System.out.println("Received response: " + (svar != null ? svar.getKommando() : "null"));
+            
             if (svar != null && svar.getKommando() == KommandoMelding.Kommando.SUKSESS) {
-                @SuppressWarnings("unchecked")
-                List<Sak> mottatteSaker = (List<Sak>) svar.getPayload();
+                Object payload = svar.getPayload();
+                System.out.println("Payload type: " + (payload != null ? payload.getClass().getName() : "null"));
                 
-                Platform.runLater(() -> {
-                    if (mottatteSaker != null) {
-                        saker.clear();
-                        saker.addAll(mottatteSaker);
+                if (payload instanceof List<?>) {
+                    List<?> receivedList = (List<?>) payload;
+                    
+                    if (!receivedList.isEmpty()) {
+                        System.out.println("First item type: " + receivedList.get(0).getClass().getName());
                     }
                     
-                    if (controller != null) {
-                        controller.setSaker(saker);
+                    final List<Sak> mottatteSaker = new ArrayList<>();
+                    for (Object item : receivedList) {
+                        if (item instanceof Sak) {
+                            mottatteSaker.add((Sak) item);
+                        } else {
+                            System.err.println("Warning: Received non-Sak item: " + 
+                                (item != null ? item.getClass().getName() : "null"));
+                        }
                     }
-                });
-                
-                System.out.println("Lastet inn " + (mottatteSaker != null ? mottatteSaker.size() : 0) + " saker");
+                    
+                    // Store all cases for possible future use
+                    alleSaker.clear();
+                    alleSaker.addAll(mottatteSaker);
+                    
+                    // Filter to only show status 1 cases
+                    final List<Sak> filteredSaker = mottatteSaker.stream()
+                        .filter(sak -> sak.getStatus() != null && sak.getStatus().getStatusId() == 1)
+                        .collect(Collectors.toList());
+                    
+                    Platform.runLater(() -> {
+                        saker.clear();
+                        saker.addAll(filteredSaker); // Use filtered list instead of all cases
+                        
+                        if (controller != null) {
+                            System.out.println("Updating controller with " + filteredSaker.size() + 
+                                " cases (status 1 only, filtered from " + mottatteSaker.size() + " total cases)");
+                            controller.setSaker(saker);
+                        } else {
+                            System.err.println("Controller is null, cannot update view");
+                        }
+                    });
+                    
+                    System.out.println("Loaded " + filteredSaker.size() + 
+                        " cases with status 1 (out of " + mottatteSaker.size() + " total cases)");
+                } else {
+                    handleConnectionError("Unexpected payload type: " + 
+                        (payload != null ? payload.getClass().getName() : "null"));
+                }
             } else {
                 handleConnectionError("Error loading cases: " + 
                     (svar != null ? svar.getPayload() : "No response from server"));
             }
         } catch (Exception e) {
+            e.printStackTrace();
             handleConnectionError("Failed to load cases: " + e.getMessage());
         }
     }
@@ -93,7 +154,11 @@ public class TesterInnsendteSaker implements SideBehandler {
     }
     
     public List<Sak> getSaker() {
-        return saker;
+        return saker; // This will only contain cases with status 1
+    }
+    
+    public List<Sak> getAllSaker() {
+        return alleSaker;
     }
     
     @Override

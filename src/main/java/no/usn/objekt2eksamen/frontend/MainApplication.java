@@ -5,8 +5,6 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.usn.objekt2eksamen.controller.MainController;
-import no.usn.objekt2eksamen.controller.TesterController;
 import no.usn.objekt2eksamen.frontend.socket.Klient;
 
 import java.io.IOException;

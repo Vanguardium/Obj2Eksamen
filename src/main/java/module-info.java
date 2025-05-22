@@ -1,4 +1,4 @@
-module com.example.objekt2eksamentest {
+module no.usn.objekt2eksamentest {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
