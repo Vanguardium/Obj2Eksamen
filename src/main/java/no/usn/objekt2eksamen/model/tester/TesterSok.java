@@ -32,13 +32,12 @@ public class TesterSok implements SideBehandler, KlientAware {
         this.klient = klient;
     }
 
-    // Initialize view for search functionality
     private void initializeView() {
         try {
             String fxmlPath = "/no/usn/objekt2eksamen/frontend/view/testersok-view.fxml";
 
             if (getClass().getResource(fxmlPath) == null) {
-                throw new IOException("FXML file not found: " + fxmlPath);
+                throw new IOException("FXML fil ikke funnet: " + fxmlPath);
             }
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
@@ -48,24 +47,22 @@ public class TesterSok implements SideBehandler, KlientAware {
             if (controller != null) {
                 controller.setModel(this);
                 
-                // Also pass client to controller if it needs it
                 if (controller instanceof KlientAware) {
                     ((KlientAware) controller).setKlient(klient);
                 }
             } else {
-                throw new IOException("No controller was found in the FXML file");
+                throw new IOException("Ingen controller funnet i fxml-filen");
             }
 
         } catch (IOException e) {
             e.printStackTrace();
             BorderPane fallbackView = new BorderPane();
-            Label errorLabel = new Label("Error loading søk view: " + e.getMessage());
+            Label errorLabel = new Label("Error ved lasting av view: " + e.getMessage());
             fallbackView.setCenter(errorLabel);
             view = fallbackView;
         }
     }
 
-    // Get statuses using Klient's high-level method
     public List<Object> getStatuses() {
         try {
             if (klient != null) {
@@ -77,7 +74,6 @@ public class TesterSok implements SideBehandler, KlientAware {
         return new ArrayList<>();
     }
 
-    // Get categories using Klient's high-level method
     public List<Object> getKategorier() {
         try {
             if (klient != null) {
@@ -89,7 +85,6 @@ public class TesterSok implements SideBehandler, KlientAware {
         return new ArrayList<>();
     }
 
-    // Get priorities - using client-side hard-coded values as these are constants
     public List<String> getPrioriteter() {
         List<String> prioriteter = new ArrayList<>();
         prioriteter.add("HØY");
@@ -98,12 +93,10 @@ public class TesterSok implements SideBehandler, KlientAware {
         return prioriteter;
     }
 
-    // Search cases with criteria using Klient's high-level search method
     public List<Object> searchSaker(String reporter, Object status,
                                   Object kategori, String prioritet,
                                   LocalDate fromDate, LocalDate toDate) {
         try {
-            // Create search parameters map
             Map<String, Object> searchParams = new HashMap<>();
             
             if (reporter != null && !reporter.isEmpty()) {
@@ -111,7 +104,6 @@ public class TesterSok implements SideBehandler, KlientAware {
             }
             
             if (status != null) {
-                // Extract status ID using reflection to avoid direct class reference
                 int statusId = extractId(status, "getStatusId");
                 List<Integer> statusIds = new ArrayList<>();
                 statusIds.add(statusId);
@@ -119,7 +111,6 @@ public class TesterSok implements SideBehandler, KlientAware {
             }
             
             if (kategori != null) {
-                // Extract category ID using reflection
                 int kategoriId = extractId(kategori, "getKategoriId");
                 List<Integer> kategoriIds = new ArrayList<>();
                 kategoriIds.add(kategoriId);
@@ -139,7 +130,6 @@ public class TesterSok implements SideBehandler, KlientAware {
             searchParams.put("fromDate", fromDateTime);
             searchParams.put("toDate", toDateTime);
 
-            // Use Klient's search method
             return new ArrayList<Object>(klient.søkSaker((no.usn.objekt2eksamen.common.modell.SøkeParams) createSearchParams(searchParams)));
         } catch (Exception e) {
             e.printStackTrace();
@@ -147,13 +137,10 @@ public class TesterSok implements SideBehandler, KlientAware {
         }
     }
 
-    // Create a SøkeParams object using reflection to avoid direct class reference
     private Object createSearchParams(Map<String, Object> params) throws Exception {
-        // Create a generic object for search parameters
         Object searchParams = Class.forName("no.usn.objekt2eksamen.common.modell.SøkeParams")
                                    .getDeclaredConstructor().newInstance();
         
-        // Set properties using reflection
         if (params.containsKey("reporter")) {
             invokeMethod(searchParams, "setReporter", params.get("reporter"));
         }
@@ -167,7 +154,6 @@ public class TesterSok implements SideBehandler, KlientAware {
         }
         
         if (params.containsKey("prioritet")) {
-            // Create enum value from string
             String prioritet = (String) params.get("prioritet");
             Class<?> prioritetClass = Class.forName("no.usn.objekt2eksamen.common.modell.Sak$Prioritet");
             Object prioritetEnum = Enum.valueOf((Class<Enum>) prioritetClass, prioritet);
@@ -188,7 +174,6 @@ public class TesterSok implements SideBehandler, KlientAware {
         return searchParams;
     }
     
-    // Helper method for extracting ID from status or category using reflection
     private int extractId(Object obj, String getterMethod) {
         try {
             return (int) obj.getClass().getMethod(getterMethod).invoke(obj);
@@ -198,7 +183,6 @@ public class TesterSok implements SideBehandler, KlientAware {
         }
     }
     
-    // Helper method for invoking setter methods using reflection
     private void invokeMethod(Object obj, String methodName, Object arg) {
         try {
             for (java.lang.reflect.Method method : obj.getClass().getMethods()) {
@@ -221,13 +205,9 @@ public class TesterSok implements SideBehandler, KlientAware {
         return view;
     }
 
-    // No need to close the client since it's managed by MainApplication
     public void close() {
-        // Do nothing - MainApplication will handle client lifecycle
     }
 }
-
-// Define KlientAware interface if not already defined elsewhere
 interface KlientAware {
     void setKlient(Klient klient);
 }

@@ -21,7 +21,6 @@ public class TesterController {
 
     @FXML
     public void initialize() {
-        // Initialize the controller
         this.klient = ApplicationContext.getInstance().getService(Klient.class);
     }
 
@@ -33,11 +32,9 @@ public class TesterController {
             
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
-            // Preserve the current window dimensions
             double currentWidth = stage.getScene().getWidth();
             double currentHeight = stage.getScene().getHeight();
             
-            // Create new scene with the same dimensions as before
             Scene scene = new Scene(mainView, currentWidth, currentHeight);
             
             stage.setScene(scene);
@@ -54,7 +51,6 @@ public class TesterController {
             TesterInnsendteSaker testerInnsendteSaker = new TesterInnsendteSaker();
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
-            // Create a new scene with the same dimensions as the current scene
             double currentWidth = stage.getScene().getWidth();
             double currentHeight = stage.getScene().getHeight();
             Scene scene = new Scene(testerInnsendteSaker.getView(), currentWidth, currentHeight);
@@ -72,7 +68,6 @@ public class TesterController {
             TesterSok testerSok = new TesterSok(klient);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
-            // Create a new scene with the same dimensions as the current scene
             double currentWidth = stage.getScene().getWidth();
             double currentHeight = stage.getScene().getHeight();
             Scene scene = new Scene(testerSok.getView(), currentWidth, currentHeight);
@@ -87,24 +82,20 @@ public class TesterController {
     @FXML
     private void handleRegisterNewCase(ActionEvent event) {
         try {
-            // Create an instance of the case registration model
             TesterRegistrerNySak registrerNySak = new TesterRegistrerNySak();
             
-            // Get current stage
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
 
-            // Preserve current window dimensions
             double currentWidth = stage.getScene().getWidth();
             double currentHeight = stage.getScene().getHeight();
         
-            // Create a new scene with the registration view
             Scene scene = new Scene(registrerNySak.getView(), currentWidth, currentHeight);
         
             stage.setScene(scene);
             stage.show();
         } catch (Exception e) {
             e.printStackTrace();
-            System.err.println("Error navigating to case registration view: " + e.getMessage());
+            System.err.println("Error ved forsøk av å finne registrere sak view: " + e.getMessage());
         }
     }
     

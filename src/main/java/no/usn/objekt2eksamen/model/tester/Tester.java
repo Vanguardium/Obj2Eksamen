@@ -13,17 +13,14 @@ public class Tester implements SideBehandler {
     
     public Tester() {
         try {
-            // Load the FXML file
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/frontend/view/tester-view.fxml"));
             
-            // Load the view
             view = loader.load();
             
         } catch (IOException e) {
             e.printStackTrace();
-            // Provide a fallback view if loading fails
             BorderPane fallbackView = new BorderPane();
-            Label errorLabel = new Label("Error loading tester view: " + e.getMessage());
+            Label errorLabel = new Label("Error ved lasting av view: " + e.getMessage());
             fallbackView.setCenter(errorLabel);
             view = fallbackView;
         }

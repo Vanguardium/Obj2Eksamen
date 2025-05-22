@@ -4,7 +4,6 @@ package no.usn.objekt2eksamen.model.tester;
 import javafx.application.Application;
 import javafx.scene.*;
 import javafx.scene.layout.*;
-/*import javafx.scene.control.*;*/
 import javafx.stage.*;
 
 

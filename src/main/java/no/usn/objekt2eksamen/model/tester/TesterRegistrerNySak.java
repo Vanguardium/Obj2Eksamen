@@ -27,16 +27,14 @@ public class TesterRegistrerNySak implements SideBehandler {
     private String brukernavn = "tester";
 
     public TesterRegistrerNySak() {
-        // Get client reference
         this.klient = ApplicationContext.getInstance().getService(Klient.class);
         
         if (this.klient == null) {
-            System.err.println("ERROR: Klient service is not available");
+            System.err.println("ERROR: Klient service ikke tilgjengelig");
         } else {
-            System.out.println("Klient service acquired successfully");
+            System.out.println("Klient service mottatt");
         }
         
-        // Initialize the view
         initializeView();
     }
     
@@ -50,7 +48,7 @@ public class TesterRegistrerNySak implements SideBehandler {
             controller.setModel(this);
         } catch (IOException e) {
             e.printStackTrace();
-            System.err.println("Failed to load view: " + e.getMessage());
+            System.err.println("Feilet å laste view: " + e.getMessage());
         }
     }
     
@@ -59,20 +57,16 @@ public class TesterRegistrerNySak implements SideBehandler {
         return view;
     }
     
-    /**
-     * Registers a new case with all available attributes
-     */
     public boolean registrerSak(String tittel, String beskrivelse, Sak.Prioritet prioritet,
                            int kategoriId, int statusId, String reporter, String mottaker,
                            String utviklerkommentar, String testerTilbakemelding) {
         if (klient == null || !klient.erÅpen()) {
-            System.err.println("Cannot register case: Client is null or connection is closed");
+            System.err.println("Klarte ikke å registrere sak: Klient er null eller ikke åpen");
             controller.visError("Kunne ikke koble til server. Vennligst prøv igjen senere.");
             return false;
         }
         
         try {
-            // Create new case with all attributes
             Sak nySak = new Sak();
             nySak.setTittel(tittel);
             nySak.setBeskrivelse(beskrivelse);
@@ -80,18 +74,16 @@ public class TesterRegistrerNySak implements SideBehandler {
             nySak.setKategoriId(kategoriId);
             nySak.setStatusId(statusId);
             nySak.setReporter(reporter);
-            nySak.setMotaker(mottaker);  // Note: typo in the original field name (Motaker vs Mottaker)
+            nySak.setMotaker(mottaker);
             nySak.setOpprettet(LocalDateTime.now());
             
-            // Optional fields - oppdatert will be null initially
             nySak.setUtviklerkommentar(utviklerkommentar);
             nySak.setTesterTilbakemelding(testerTilbakemelding);
             
-            // Register the case with the server
             Sak registrertSak = klient.opprettSak(nySak);
                     
             if (registrertSak != null) {
-                System.out.println("Case registered successfully with ID: ");
+                System.out.println("Sak opprettet med ID: ");
                 return true;
             } else {
                 controller.visError("Ukjent feil ved registrering av sak");
@@ -104,26 +96,21 @@ public class TesterRegistrerNySak implements SideBehandler {
         }
     }
 
-    /**
-     * Simplified version that sets reasonable defaults for optional fields
-     */
     public boolean registrerSak(String tittel, String beskrivelse, Sak.Prioritet prioritet) {
-        // Get UserSession for reporter information
-        String reporter = "tester"; // Default or get from session
+        String reporter = "tester";
         
         try {
-            // Use default values for optional fields
             return registrerSak(
                 
-                tittel, 
-                beskrivelse, 
+                tittel,
+                beskrivelse,
                 prioritet,
-                1,                // Default kategoriId (you may want to change this)
-                1,                // Default statusId (typically "Ny" or "Åpen" status)
-                reporter,         // Current user as reporter
-                "utvikler",       // Default mottaker (typically developer role)
-                "",               // Empty utviklerkommentar initially
-                ""                // Empty testerTilbakemelding initially
+                1,
+                1,
+                reporter,
+                "utvikler",
+                "",
+                ""
             );
         } catch (Exception e) {
             e.printStackTrace();

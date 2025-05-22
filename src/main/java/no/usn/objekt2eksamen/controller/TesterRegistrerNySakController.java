@@ -40,17 +40,13 @@ public class TesterRegistrerNySakController {
     
     @FXML
     public void initialize() {
-        // Initialize the priority combobox
         prioritetComboBox.setItems(FXCollections.observableArrayList(Sak.Prioritet.values()));
-        
-        // Set default priority
+
         prioritetComboBox.setValue(Sak.Prioritet.MIDDELS);
         
-        // Set prompt texts
         tittelField.setPromptText("Skriv inn tittel på saken");
         beskrivelseArea.setPromptText("Beskriv saken her...");
         
-        // Status label initially empty
         statusLabel.setText("");
     }
     
@@ -60,22 +56,18 @@ public class TesterRegistrerNySakController {
     
     @FXML
     private void handleSubmit(ActionEvent event) {
-        // Clear any previous status
+
         statusLabel.setText("");
         statusLabel.setTextFill(Color.BLACK);
         
-        // Validate form
         if (!validateForm()) {
             return;
         }
         
-        // Form is valid, submit
         String tittel = tittelField.getText().trim();
         String beskrivelse = beskrivelseArea.getText().trim();
         Sak.Prioritet prioritet = prioritetComboBox.getValue();
         
-        // Try to register the case using the simplified method
-        // It will use default values for the other attributes
         boolean success = model.registrerSak(tittel, beskrivelse, prioritet);
         
         if (success) {
@@ -87,11 +79,10 @@ public class TesterRegistrerNySakController {
     @FXML
     private void handleTilbake(ActionEvent event) {
         try {
-            // Load the tester view
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/no/usn/objekt2eksamen/frontend/view/tester-view.fxml"));
             Parent testerView = loader.load();
             
-            // Get the stage and set the scene
+
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             Scene scene = new Scene(testerView);
             stage.setScene(scene);
@@ -105,22 +96,18 @@ public class TesterRegistrerNySakController {
     private boolean validateForm() {
         StringBuilder errors = new StringBuilder();
         
-        // Check title
         if (tittelField.getText().trim().isEmpty()) {
             errors.append("Tittel må fylles ut\n");
         }
         
-        // Check description
         if (beskrivelseArea.getText().trim().isEmpty()) {
             errors.append("Beskrivelse må fylles ut\n");
         }
         
-        // Check priority
         if (prioritetComboBox.getValue() == null) {
             errors.append("Prioritet må velges\n");
         }
         
-        // If there are errors, show them and return false
         if (errors.length() > 0) {
             visError(errors.toString());
             return false;

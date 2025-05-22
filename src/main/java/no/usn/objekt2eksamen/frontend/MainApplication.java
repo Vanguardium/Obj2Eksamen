@@ -18,7 +18,7 @@ public class MainApplication extends Application {
             klient = new Klient();
             boolean connected = klient.kobleOpp();
             if (!connected) {
-                throw new IOException("Failed to connect to server");
+                throw new IOException("Feil å koble til server");
             }
 
             ApplicationContext.getInstance().registerService(Klient.class, klient);
@@ -35,7 +35,7 @@ public class MainApplication extends Application {
             
         } catch (Exception e) {
             e.printStackTrace();
-            System.err.println("Application error: " + e.getMessage());
+            System.err.println("Applikasjons feil: " + e.getMessage());
             Platform.exit();
         }
     }
@@ -44,7 +44,7 @@ public class MainApplication extends Application {
         if (klient != null) {
             try {
                 klient.kobleNed();
-                System.out.println("Disconnected from server");
+                System.out.println("Koblet fra server");
             } catch (Exception e) {
                 e.printStackTrace();
             }

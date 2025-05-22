@@ -50,17 +50,14 @@ public class TesterInnsendteSakerController implements Initializable {
     
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Configure the table columns
         configureTableColumns();
     }
     
     private void configureTableColumns() {
-        // Use the correct property names that match the getter methods in Sak class
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         tittelColumn.setCellValueFactory(new PropertyValueFactory<>("tittel"));
         beskriveleseColumn.setCellValueFactory(new PropertyValueFactory<>("beskrivelse"));
         
-        // Use cell value factories with explicit property access for complex properties
         statusColumn.setCellValueFactory(cellData -> {
             Sak sak = cellData.getValue();
             if (sak != null && sak.getStatus() != null) {
@@ -80,13 +77,11 @@ public class TesterInnsendteSakerController implements Initializable {
         datoColumn.setCellValueFactory(new PropertyValueFactory<>("opprettet"));
     }
     
-    // This is called by the model to set itself and update the view with data
     public void setModel(TesterInnsendteSaker model) {
         this.model = model;
         updateTableData();
     }
     
-    // Update table with data from the model
     private void updateTableData() {
         if (model != null) {
             List<Sak> saker = model.getSaker();
@@ -95,7 +90,6 @@ public class TesterInnsendteSakerController implements Initializable {
         }
     }
     
-    // This is a simplified version that can still be used if needed
     public void setSaker(List<Sak> saker) {
         this.sakData = FXCollections.observableArrayList(saker);
         if (sakTable != null) {
@@ -111,7 +105,6 @@ public class TesterInnsendteSakerController implements Initializable {
             
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
-            // Preserve the current window dimensions
             double currentWidth = stage.getScene().getWidth();
             double currentHeight = stage.getScene().getHeight();
             Scene scene = new Scene(testerView, currentWidth, currentHeight);
@@ -119,7 +112,6 @@ public class TesterInnsendteSakerController implements Initializable {
             stage.setScene(scene);
             stage.show();
             
-            // Clean up the model's resources
             if (model != null) {
                 model.close();
             }

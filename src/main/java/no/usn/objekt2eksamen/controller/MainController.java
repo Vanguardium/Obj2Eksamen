@@ -44,7 +44,6 @@ public class MainController {
     
     private void tryConnectToServer() {
         try {
-            // Attempt to connect or reconnect
              if (klient.kobleOpp() && klient.erÅpen()) {
                 loadUsersIntoComboBox();
             } else {
@@ -84,9 +83,6 @@ public class MainController {
         contentArea.getChildren().add(errorLabel);
     }
     
-    /**
-     * Handle user selection from ComboBox
-     */
     @FXML
     private void handleUserSelection(ActionEvent event) {
         Bruker selectedUser = userComboBox.getValue();
@@ -123,17 +119,11 @@ public class MainController {
         }
     }
     
-    /**
-     * Load a view directly
-     */
     public void loadView(Parent view) {
         contentArea.getChildren().clear();
         contentArea.getChildren().add(view);
     }
     
-    /**
-     * Load a page by FXML path
-     */
     public void loadPage(String fxmlPath) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
@@ -146,7 +136,6 @@ public class MainController {
     }
     
     public void close() {
-        // No need to do anything here since MainApplication handles cleanup
     }
 }
 interface KlientAware {

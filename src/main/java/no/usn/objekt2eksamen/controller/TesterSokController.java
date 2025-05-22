@@ -27,13 +27,13 @@ import java.util.ResourceBundle;
 public class TesterSokController implements KlientAware {
     
     @FXML private TextField reporterField;
-    @FXML private ComboBox<Object> statusComboBox;    // Changed to Object
-    @FXML private ComboBox<Object> kategoriComboBox;  // Changed to Object
+    @FXML private ComboBox<Object> statusComboBox;
+    @FXML private ComboBox<Object> kategoriComboBox;
     @FXML private ComboBox<String> prioritetComboBox; 
     @FXML private DatePicker fromDatePicker;
     @FXML private DatePicker toDatePicker;
     
-    @FXML private TableView<Object> sakTable;         // Changed to Object
+    @FXML private TableView<Object> sakTable;
     @FXML private TableColumn<Object, Integer> idColumn;
     @FXML private TableColumn<Object, String> tittelColumn;
     @FXML private TableColumn<Object, String> beskriveleseColumn;
@@ -49,10 +49,8 @@ public class TesterSokController implements KlientAware {
     
     @FXML
     public void initialize() {
-        // Configure table columns
         configureTableColumns();
         
-        // Initial empty message
         resultLabel.setText("Velg søkekriterier og trykk på 'Søk'");
     }
 
@@ -62,12 +60,10 @@ public class TesterSokController implements KlientAware {
     }
     
     private void configureTableColumns() {
-        // Use property access via reflection for safety
         idColumn.setCellValueFactory(createSafeCellValueFactory("getId", -1));
         tittelColumn.setCellValueFactory(createSafeCellValueFactory("getTittel", ""));
         beskriveleseColumn.setCellValueFactory(createSafeCellValueFactory("getBeskrivelse", ""));
         
-        // Use cell factories for complex properties
         statusColumn.setCellValueFactory(cellData -> {
             Object sak = cellData.getValue();
             return javafx.beans.binding.Bindings.createStringBinding(() -> {
@@ -101,7 +97,6 @@ public class TesterSokController implements KlientAware {
         datoColumn.setCellValueFactory(createSafeCellValueFactory("getOpprettet", null));
     }
     
-    // Safe cell value factory using reflection
     private <T> Callback<TableColumn.CellDataFeatures<Object, T>, javafx.beans.value.ObservableValue<T>> 
             createSafeCellValueFactory(String getterName, T defaultValue) {
         
@@ -120,7 +115,6 @@ public class TesterSokController implements KlientAware {
         };
     }
     
-    // Helper method to get property values using reflection
     private Object getPropertyValue(Object obj, String getterName) {
         try {
             if (obj == null) return null;
@@ -134,27 +128,21 @@ public class TesterSokController implements KlientAware {
     public void setModel(TesterSok model) {
         this.model = model;
         
-        // Initialize the dropdown lists
         initializeDropdowns();
     }
     
     private void initializeDropdowns() {
         if (model != null) {
-            // Add "Alle" option first
-            statusComboBox.getItems().add(null); // null will represent "All"
+            statusComboBox.getItems().add(null);
             kategoriComboBox.getItems().add(null);
             prioritetComboBox.getItems().add(null);
             
-            // Add all statuses
             statusComboBox.getItems().addAll(model.getStatuses());
             
-            // Add all categories
             kategoriComboBox.getItems().addAll(model.getKategorier());
             
-            // Add all priorities
             prioritetComboBox.getItems().addAll(model.getPrioriteter());
             
-            // Set cell factories to display names properly
             statusComboBox.setCellFactory(param -> new ListCell<Object>() {
                 @Override
                 protected void updateItem(Object item, boolean empty) {
@@ -163,7 +151,6 @@ public class TesterSokController implements KlientAware {
                         setText("Alle statuser");
                     } else {
                         try {
-                            // Get status name using reflection
                             Method getNameMethod = item.getClass().getMethod("getStatusNavn");
                             setText((String) getNameMethod.invoke(item));
                         } catch (Exception e) {
@@ -257,7 +244,6 @@ public class TesterSokController implements KlientAware {
             return;
         }
         
-        // Get all search criteria
         String reporter = reporterField.getText();
         Object selectedStatus = statusComboBox.getValue();
         Object selectedKategori = kategoriComboBox.getValue();
@@ -266,7 +252,6 @@ public class TesterSokController implements KlientAware {
         LocalDate fromDate = fromDatePicker.getValue();
         LocalDate toDate = toDatePicker.getValue();
         
-        // Search with all criteria
         List<Object> results = model.searchSaker(reporter, selectedStatus,
                                               selectedKategori, prioritetStr, 
                                               fromDate, toDate);
@@ -276,7 +261,6 @@ public class TesterSokController implements KlientAware {
     
     @FXML
     private void handleClearFilters() {
-        // Clear all filter fields
         reporterField.clear();
         statusComboBox.setValue(null);
         kategoriComboBox.setValue(null);
@@ -284,17 +268,14 @@ public class TesterSokController implements KlientAware {
         fromDatePicker.setValue(null);
         toDatePicker.setValue(null);
         
-        // Clear the results table as well
         sakData = FXCollections.observableArrayList();
         sakTable.setItems(sakData);
         resultLabel.setText("Velg søkekriterier og trykk på 'Søk'");
     }
     
     private void updateTableWithResults(List<Object> results) {
-        // Create a new ObservableList from the results
         sakData = FXCollections.observableArrayList(results);
         
-        // Clear any existing items and set the new data
         sakTable.getItems().clear();
         sakTable.setItems(sakData);
         
@@ -313,7 +294,6 @@ public class TesterSokController implements KlientAware {
             
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             
-            // Preserve the current window dimensions
             double currentWidth = stage.getScene().getWidth();
             double currentHeight = stage.getScene().getHeight();
             Scene scene = new Scene(testerView, currentWidth, currentHeight);
@@ -321,7 +301,6 @@ public class TesterSokController implements KlientAware {
             stage.setScene(scene);
             stage.show();
             
-            // Clean up resources
             if (model != null) {
                 model.close();
             }
@@ -331,10 +310,3 @@ public class TesterSokController implements KlientAware {
         }
     }
 }
-
-/**
- * Interface for controllers that need Klient access
- */
-//interface KlientAware {
-//    void setKlient(Klient klient);
-//}
