@@ -26,10 +26,6 @@ import java.util.stream.Collectors;
 import javafx.stage.Stage;
 import javafx.fxml.FXMLLoader;
 
-/**
- * Implementerer ledergrensesnittet for sakshåndteringssystemet.
- * Lar ledere se alle saker, tildele saker til utviklere, tildele mislykkede saker på nytt, og lukke løste saker.
- */
 public class Leder implements SideBehandler {
     private BorderPane mainPane;
     private TableView<Sak> caseTable;
@@ -38,19 +34,13 @@ public class Leder implements SideBehandler {
     private List<Status> statusList;
     private List<String> utviklere = new ArrayList<>();
 
-    /**
-     * Konstruktør som initialiserer ledergrensesnittet.
-     * Henter statuser og utviklere fra server.
-     */
+
     public Leder() {
         this.klient = ApplicationContext.getInstance().getService(Klient.class);
         loadStatuses();
         loadUtviklere();
     }
 
-    /**
-     * Laster inn alle tilgjengelige statustyper fra serveren.
-     */
     private void loadStatuses() {
         try {
             this.statusList = klient.hentAlleStatuser();
@@ -60,9 +50,7 @@ public class Leder implements SideBehandler {
         }
     }
 
-    /**
-     * Henter liste over utviklere fra serveren.
-     */
+
     private void loadUtviklere() {
         try {
             List<Bruker> brukere = klient.hentBruker();
@@ -79,12 +67,7 @@ public class Leder implements SideBehandler {
         }
     }
 
-    /**
-     * Implementerer getView fra SideBehandler.
-     * Bygger hovedgrensesnittet for ledersiden.
-     *
-     * @return JavaFX Parent med hele ledergrensesnittet
-     */
+
     @Override
     public Parent getView() {
         mainPane = new BorderPane();
@@ -108,9 +91,7 @@ public class Leder implements SideBehandler {
         return mainPane;
     }
 
-    /**
-     * Oppretter tabellen som viser saker.
-     */
+
     private void createCaseTable() {
         caseTable = new TableView<>();
         caseTable.setPlaceholder(new Label("Ingen saker funnet"));
@@ -197,7 +178,7 @@ public class Leder implements SideBehandler {
                             assignBtn.setDisable(statusId != 1);
 
                             // Tildel på nytt knapp
-                            reassignBtn.setDisable(statusId !=6);
+                            reassignBtn.setDisable(statusId != 6);
 
                             // Lukk sak knapp
                             closeBtn.setDisable(statusId != 4);
@@ -213,11 +194,7 @@ public class Leder implements SideBehandler {
         caseTable.setItems(caseData);
     }
 
-    /**
-     * Bygger knappepanelet med kontroller for grensesnittet.
-     *
-     * @return HBox med kontrollknapper
-     */
+
     private HBox createButtonPanel() {
         HBox buttonPanel = new HBox(10);
         buttonPanel.setPadding(new Insets(5));
@@ -257,9 +234,7 @@ public class Leder implements SideBehandler {
         return buttonPanel;
     }
 
-    /**
-     * Viser saker filtrert etter status.
-     */
+
     private void filtrerEtterStatus(String statusNavn) {
         try {
             SøkeParams søkeparams = new SøkeParams();
@@ -285,9 +260,6 @@ public class Leder implements SideBehandler {
         }
     }
 
-    /**
-     * Laster inn alle saker.
-     */
     private void lastInnAlleSaker() {
         try {
             caseData.clear();
@@ -301,11 +273,7 @@ public class Leder implements SideBehandler {
         }
     }
 
-    /**
-     * Tildeler en sak til en utvikler.
-     *
-     * @param sak Saken som skal tildeles
-     */
+
     private void assignCaseToDeveloper(Sak sak) {
         if (sak == null) {
             return;
@@ -362,11 +330,7 @@ public class Leder implements SideBehandler {
         });
     }
 
-    /**
-     * Tildeler en mislykket sak på nytt til en utvikler.
-     *
-     * @param sak Saken som skal tildeles på nytt
-     */
+
     private void reassignFailedCase(Sak sak) {
         if (sak == null) {
             return;
@@ -426,11 +390,7 @@ public class Leder implements SideBehandler {
         });
     }
 
-    /**
-     * Lukker en løst sak.
-     *
-     * @param sak Saken som skal lukkes
-     */
+
     private void closeResolvedCase(Sak sak) {
         if (sak == null) {
             return;
@@ -463,9 +423,7 @@ public class Leder implements SideBehandler {
         }
     }
 
-    /**
-     * Navigerer tilbake til hovedvisningen.
-     */
+
     private void goBack() {
         try {
             FXMLLoader mainViewLoader = new FXMLLoader(getClass().getResource(
@@ -480,11 +438,7 @@ public class Leder implements SideBehandler {
         }
     }
 
-    /**
-     * Viser informasjonsmelding til brukeren.
-     *
-     * @param message Melding som skal vises
-     */
+
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Informasjon");
@@ -493,13 +447,7 @@ public class Leder implements SideBehandler {
         alert.showAndWait();
     }
 
-    /**
-     * Viser bekreftelsesdialog og returnerer brukerens valg.
-     *
-     * @param title Tittel på dialogen
-     * @param message Melding i dialogen
-     * @return true hvis brukeren bekrefter, false ellers
-     */
+
     private boolean showConfirmation(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle(title);
