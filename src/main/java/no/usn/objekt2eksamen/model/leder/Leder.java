@@ -191,17 +191,15 @@ public class Leder implements SideBehandler {
                         Sak sak = getTableView().getItems().get(getIndex());
                         if (sak != null) {
                             setGraphic(pane);
-
-                            // Enable or disable buttons based on case status
                             int statusId = sak.getStatusId();
 
-                            // Tildel knapp - enabled for nye saker (status 1)
+                            // Tildel knapp
                             assignBtn.setDisable(statusId != 1);
 
-                            // Tildel på nytt knapp - enabled for mislykkede saker (status 5)
-                            reassignBtn.setDisable(statusId != 5);
+                            // Tildel på nytt knapp
+                            reassignBtn.setDisable(statusId !=6);
 
-                            // Lukk sak knapp - enabled for rettede saker (status 4)
+                            // Lukk sak knapp
                             closeBtn.setDisable(statusId != 4);
                         } else {
                             setGraphic(null);
@@ -375,7 +373,7 @@ public class Leder implements SideBehandler {
         }
 
         // Sjekk at saken har status "Mislykket"
-        if (sak.getStatusId() != 5) {
+        if (sak.getStatusId() != 6) {
             showAlert("Kan bare tildele på nytt mislykkede saker (status: Mislykket).");
             return;
         }
